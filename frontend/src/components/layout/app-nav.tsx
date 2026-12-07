@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { ThemeToggle } from "@/components/theme/theme";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -26,6 +27,7 @@ export function AppNav() {
             Job Hunter
           </span>
         </Link>
+        <ThemeToggle className="sm:order-3" />
         <nav
           className="col-span-2 grid w-full grid-cols-2 gap-0.5 rounded-[1.25rem] bg-white p-1 shadow-sm ring-1 ring-zinc-200 sm:order-2 sm:ml-auto sm:flex sm:w-auto sm:rounded-full"
           aria-label="Primary"

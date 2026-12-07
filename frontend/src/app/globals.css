@@ -83,24 +83,24 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #18181b;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: #3f3f46;
+  --input: #3f3f46;
+  --ring: #3b82f6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -125,5 +125,141 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light;
   }
+  html.dark {
+    color-scheme: dark;
+  }
+}
+
+/*
+  Screens use explicit light zinc/slate utilities. These overrides flip that
+  palette when html has .dark, without turning white button labels dark.
+*/
+.dark .bg-white,
+.dark .bg-white\/80 {
+  background-color: var(--card);
+}
+.dark .bg-\[\#f6f6f4\] {
+  background-color: var(--background);
+}
+.dark .bg-\[\#f6f6f4\]\/80 {
+  background-color: rgb(9 9 11 / 0.8);
+}
+.dark .bg-slate-50,
+.dark .bg-slate-100,
+.dark .bg-slate-50\/60,
+.dark .bg-slate-50\/80 {
+  background-color: #27272a;
+}
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-100:hover {
+  background-color: #3f3f46;
+}
+
+.dark .text-zinc-950,
+.dark .text-slate-900,
+.dark .text-slate-800 {
+  color: #fafafa;
+}
+.dark .text-zinc-800,
+.dark .text-zinc-700,
+.dark .text-zinc-600,
+.dark .text-slate-700,
+.dark .text-slate-600 {
+  color: #d4d4d8;
+}
+.dark .text-zinc-500,
+.dark .text-zinc-400,
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: #a1a1aa;
+}
+.dark .hover\:text-zinc-950:hover,
+.dark .hover\:text-slate-900:hover,
+.dark .hover\:text-slate-800:hover,
+.dark .hover\:text-slate-700:hover {
+  color: #fafafa;
+}
+.dark .placeholder\:text-slate-400::placeholder {
+  color: #71717a;
+}
+
+.dark .border-zinc-200,
+.dark .border-zinc-200\/80,
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-300,
+.dark .border-red-100 {
+  border-color: var(--border);
+}
+.dark .ring-zinc-200,
+.dark .ring-slate-200,
+.dark .ring-slate-300 {
+  --tw-ring-color: var(--border);
+}
+.dark .hover\:border-blue-200:hover {
+  border-color: #1d4ed8;
+}
+
+.dark .bg-emerald-50 {
+  background-color: rgb(6 78 59 / 0.45);
+}
+.dark .bg-amber-50,
+.dark .bg-amber-50\/60 {
+  background-color: rgb(120 53 15 / 0.45);
+}
+.dark .bg-rose-50,
+.dark .bg-red-50 {
+  background-color: rgb(136 19 55 / 0.4);
+}
+.dark .bg-blue-50,
+.dark .bg-blue-50\/70,
+.dark .bg-sky-50 {
+  background-color: rgb(30 58 138 / 0.45);
+}
+.dark .hover\:bg-amber-50:hover {
+  background-color: rgb(120 53 15 / 0.6);
+}
+.dark .hover\:bg-rose-50:hover {
+  background-color: rgb(136 19 55 / 0.55);
+}
+.dark .text-emerald-700,
+.dark .text-emerald-800 {
+  color: #6ee7b7;
+}
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900 {
+  color: #fcd34d;
+}
+.dark .hover\:text-amber-800:hover {
+  color: #fde68a;
+}
+.dark .text-rose-700,
+.dark .text-rose-800,
+.dark .text-red-600 {
+  color: #fda4af;
+}
+.dark .hover\:text-rose-800:hover {
+  color: #fecdd3;
+}
+.dark .text-blue-700,
+.dark .text-blue-800,
+.dark .hover\:text-blue-700:hover {
+  color: #93c5fd;
+}
+.dark .text-sky-800 {
+  color: #7dd3fc;
+}
+.dark .border-amber-200,
+.dark .border-emerald-200,
+.dark .border-blue-200,
+.dark .ring-amber-200,
+.dark .ring-emerald-200,
+.dark .ring-rose-200,
+.dark .ring-sky-200,
+.dark .ring-blue-200 {
+  border-color: rgb(255 255 255 / 0.12);
+  --tw-ring-color: rgb(255 255 255 / 0.12);
 }
