@@ -66,7 +66,7 @@ def test_applied_list_skips_discovery_gates():
     assert default["exclude_advanced_degree"] is True
 
     applied = resolve_job_list_gates(applied=True)
-    assert applied["sponsoring_only"] is False
+    assert applied["sponsoring_only"] is True
     assert applied["exclude_citizenship_required"] is False
     assert applied["exclude_clearance_required"] is False
     assert applied["exclude_experienced"] is False

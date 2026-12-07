@@ -8,6 +8,7 @@ from processors.age import age_to_hours as parse_age_hours
 from processors.age import hours_since, is_within_max_age, load_max_age_days
 from processors.company_filter import is_excluded_company
 from processors.experience import load_max_years_experience
+from sponsorship.detector import description_refuses_sponsorship
 from sqlalchemy import not_, or_, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -102,7 +103,15 @@ def _base_jobs_query(
         query = query.filter(JobModel.is_active.is_(True))
 
     if sponsoring_only:
-        query = query.filter(_keep_or_user_listed(JobModel.no_sponsorship.is_(False)))
+        # Explicit refusals stay off every list, including Applied and jobs
+        # the user listed from the extension.
+        query = query.filter(
+            JobModel.no_sponsorship.is_(False),
+            or_(
+                JobModel.sponsorship_available.is_(None),
+                JobModel.sponsorship_available.is_(True),
+            ),
+        )
 
     if exclude_citizenship_required:
         query = query.filter(
@@ -157,6 +166,30 @@ def _base_jobs_query(
 
 def _without_excluded_companies(jobs: List[JobModel]) -> List[JobModel]:
     return [job for job in jobs if not is_excluded_company(job.company)]
+
+
+def _omit_description_refusals(db: Session, jobs: List[JobModel]) -> List[JobModel]:
+    """Drop rows whose stored description explicitly refuses sponsorship.
+
+    The column can lag the text. Stamp the flag so the next read skips them
+    in SQL, including on Not Applied.
+    """
+    kept: List[JobModel] = []
+    changed = False
+    for job in jobs:
+        phrase = description_refuses_sponsorship(job.description)
+        if not phrase:
+            kept.append(job)
+            continue
+        if job.no_sponsorship is not True or job.sponsorship_available is not False:
+            job.no_sponsorship = True
+            job.sponsorship_available = False
+            job.sponsorship_match = phrase
+            job.sponsorship_confidence = 1.0
+            changed = True
+    if changed:
+        db.commit()
+    return kept
 
 
 def get_job_stats(
@@ -264,14 +297,12 @@ def resolve_job_list_gates(
     if flagged is True:
         exclude_flagged = False
         exclude_saved = False
-        sponsoring_only = False
         exclude_citizenship_required = False
         exclude_clearance_required = False
         exclude_experienced = False
     if applied is True:
-        # Externally applied roles must remain visible even if the JD is
-        # senior, internship-like, non-sponsoring, or clearance-gated.
-        sponsoring_only = False
+        # An applied role can be senior or an internship and still stay
+        # on the Applied tab. A posting that refuses sponsorship does not.
         exclude_citizenship_required = False
         exclude_clearance_required = False
         exclude_experienced = False
@@ -345,6 +376,8 @@ def get_jobs(
         query = query.filter(JobModel.company.ilike(f"%{company_query}%"))
 
     jobs = _without_excluded_companies(query.all())
+    if gates["sponsoring_only"]:
+        jobs = _omit_description_refusals(db, jobs)
 
     source_query = (source or "").strip()
     if source_query:
