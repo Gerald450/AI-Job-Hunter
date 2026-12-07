@@ -710,7 +710,11 @@ export function JobList() {
       setPanelAnalysis(result);
       setMatchByJob((prev) => ({ ...prev, [job.id]: result.overall_match }));
     } catch (err) {
-      setPanelError(err instanceof Error ? err.message : "Analysis failed");
+      const message = err instanceof Error ? err.message : "Analysis failed";
+      setPanelError(message);
+      if (message.includes("Sponsorship cap 25")) {
+        void queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      }
     } finally {
       setPanelLoading(false);
       setPanelRefreshing(false);
@@ -769,6 +773,9 @@ export function JobList() {
           );
         },
         onError: (jobId, errorMessage) => {
+          if (errorMessage.includes("Sponsorship cap 25")) {
+            void queryClient.invalidateQueries({ queryKey: ["jobs"] });
+          }
           setBatchResults((prev) =>
             prev.map((row) =>
               row.jobId === jobId

@@ -591,6 +591,8 @@ async def test_analyze_from_extension_mark_applied_persists_and_stamps(
     monkeypatch.setattr(service_module, "save_analysis", lambda *a, **k: saved)
     monkeypatch.setattr(service_module, "set_job_applied", _set_applied)
 
+    from matching.service import SponsorshipCapError
+
     manual = (
         "Software Engineer at Acme. No visa sponsorship for this position. "
         "Requires 5+ years of software engineering experience. "
@@ -608,23 +610,21 @@ async def test_analyze_from_extension_mark_applied_persists_and_stamps(
         persistDescription=True,
         markApplied=True,
     )
-    result = await service.analyze_from_extension(db, body)
-    assert result.applied is True
-    assert result.source == "extension"
-    assert result.atsSource == "Greenhouse"
-    assert result.canSaveDescription is False
-    assert result.descriptionPersisted is True
+    with pytest.raises(SponsorshipCapError, match="Sponsorship cap 25"):
+        await service.analyze_from_extension(db, body)
+    llm.analyze_resume.assert_not_called()
     assert job.description == manual.strip()
     assert job.min_years_required == 5.0
     assert job.no_sponsorship is True
     assert applied_calls == [(job.id, True)]
 
-    # Second analyze must not un-apply or reset applied_at via another write.
+    # A second pass still stamps nothing new and still skips the model.
     applied_calls.clear()
     job.applied = True
-    result2 = await service.analyze_from_extension(db, body)
-    assert result2.applied is True
+    with pytest.raises(SponsorshipCapError):
+        await service.analyze_from_extension(db, body)
     assert applied_calls == []
+    llm.analyze_resume.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -836,3 +836,27 @@ async def test_groq_provider_parse_validates(monkeypatch: pytest.MonkeyPatch) ->
     parsed = await provider.parse_resume("Python developer resume")
     assert parsed.skills == ["Python"]
     assert parsed.technologies == ["FastAPI"]
+
+
+@pytest.mark.asyncio
+async def test_dead_role_is_not_sent_to_the_model() -> None:
+    from matching.service import SponsorshipCapError
+
+    llm = MagicMock()
+    llm.analyze_resume = AsyncMock()
+    job = MagicMock()
+    job.no_sponsorship = True
+    job.sponsorship_available = False
+    job.role = "Software Engineer"
+    service = MatchingService(llm=llm)
+
+    with pytest.raises(SponsorshipCapError, match="Sponsorship cap 25"):
+        await service._run_analysis(
+            MagicMock(),
+            resume=MagicMock(),
+            job=job,
+            description="Build APIs.",
+            refresh=True,
+        )
+
+    llm.analyze_resume.assert_not_called()

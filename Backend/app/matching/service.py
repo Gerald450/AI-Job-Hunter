@@ -50,6 +50,10 @@ TRUNCATED_DESCRIPTION_CHARS = 400
 
 # Hard cap when the employer/role explicitly does not sponsor visas.
 NO_SPONSORSHIP_SCORE_CAP = 25
+SPONSORSHIP_CAP_MESSAGE = (
+    "Sponsorship cap 25. This posting refuses sponsorship, "
+    "so it was not sent to the model."
+)
 
 _sponsorship_detector = SponsorshipDetector()
 
@@ -61,6 +65,13 @@ class MatchingError(Exception):
         super().__init__(message)
         self.status_code = status_code
         self.message = message
+
+
+class SponsorshipCapError(MatchingError):
+    """Explicit no-sponsorship. Skip the model and show the score cap."""
+
+    def __init__(self) -> None:
+        super().__init__(SPONSORSHIP_CAP_MESSAGE, status_code=409)
 
 
 class DescriptionMissingError(MatchingError):
@@ -211,9 +222,9 @@ def build_sponsorship_context(
 
 def job_denies_sponsorship(job: JobModel, description: str) -> bool:
     """True when pipeline flags or JD text explicitly deny sponsorship."""
-    if job.sponsorship_available is False:
+    if getattr(job, "sponsorship_available", None) is False:
         return True
-    if job.no_sponsorship:
+    if getattr(job, "no_sponsorship", None) is True:
         return True
     detected = _sponsorship_detector.detect(description or "")
     return detected.sponsorship is False
@@ -612,6 +623,20 @@ class MatchingService:
         description_persisted: bool = False,
         ask_listing: bool = False,
     ) -> AnalysisResponse:
+        if job_denies_sponsorship(job, description):
+            flags_known = (
+                getattr(job, "no_sponsorship", None) is True
+                or getattr(job, "sponsorship_available", None) is False
+            )
+            if not flags_known:
+                enrich_job_from_description(
+                    db,
+                    job,
+                    description,
+                    role=getattr(job, "role", None),
+                )
+            raise SponsorshipCapError()
+
         desc_hash = hash_description(description)
         if not refresh:
             cached = get_cached_analysis(
