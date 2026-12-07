@@ -17,6 +17,8 @@ export interface Job {
   closed: boolean;
   applied: boolean;
   applied_at?: string | null;
+  /** Calendar date to follow up, empty until the user picks one. */
+  follow_up_on?: string | null;
   saved: boolean;
   saved_at?: string | null;
   flagged: boolean;

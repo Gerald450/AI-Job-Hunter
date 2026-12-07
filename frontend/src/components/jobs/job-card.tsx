@@ -3,6 +3,7 @@
 import { Bookmark, Check, ExternalLink, Flag, Loader2 } from "lucide-react";
 import { useState } from "react";
 
+import { AppliedFollowUp } from "@/components/jobs/applied-follow-up";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -442,6 +443,7 @@ export function JobCard({
             </div>
           </div>
         ) : null}
+        {job.applied ? <AppliedFollowUp job={job} /> : null}
       </CardFooter>
     </Card>
   );

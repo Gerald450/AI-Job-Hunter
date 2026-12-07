@@ -125,6 +125,9 @@ def ensure_schema():
             text("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS list_status VARCHAR")
         )
         conn.execute(
+            text("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS follow_up_on DATE")
+        )
+        conn.execute(
             text("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS posted_at TIMESTAMPTZ")
         )
 

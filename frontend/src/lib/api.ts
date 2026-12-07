@@ -139,6 +139,26 @@ export async function setJobApplied(
   return response.json();
 }
 
+export async function setJobFollowUp(
+  jobId: string,
+  followUpOn: string | null,
+): Promise<Job> {
+  const response = await fetch(`${API_BASE_URL}/api/jobs/${jobId}/follow-up`, {
+    method: "PATCH",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ follow_up_on: followUpOn }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to update follow-up date (${response.status})`);
+  }
+
+  return response.json();
+}
+
 export async function setJobSaved(
   jobId: string,
   saved: boolean,

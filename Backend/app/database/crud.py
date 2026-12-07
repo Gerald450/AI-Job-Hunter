@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import List, Optional, Tuple
 
 from database.jobmodel import JobModel
@@ -500,6 +500,20 @@ def create_extension_job(
     db.commit()
     db.refresh(row)
     return row
+
+
+def set_job_follow_up(
+    db: Session, job_id: uuid.UUID, follow_up_on: Optional[date]
+) -> Optional[JobModel]:
+    job = get_job_by_id(db, job_id)
+    if job is None:
+        return None
+
+    job.follow_up_on = follow_up_on
+    job.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(job)
+    return job
 
 
 def set_job_applied(

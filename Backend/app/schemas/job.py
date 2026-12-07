@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 from uuid import UUID
 
@@ -52,6 +52,7 @@ class JobResponse(BaseModel):
     min_years_required: Optional[float] = None
     applied: bool = False
     applied_at: Optional[datetime] = None
+    follow_up_on: Optional[date] = None
     saved: bool = False
     saved_at: Optional[datetime] = None
     flagged: bool = False
@@ -119,6 +120,10 @@ class JobListResponse(BaseModel):
 
 class AppliedUpdate(BaseModel):
     applied: bool
+
+
+class FollowUpUpdate(BaseModel):
+    follow_up_on: Optional[date] = None
 
 
 class SavedUpdate(BaseModel):

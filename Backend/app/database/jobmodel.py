@@ -1,10 +1,10 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from database.models import Base
 from model.job import Job
-from sqlalchemy import Boolean, DateTime, Float, String, Text
+from sqlalchemy import Boolean, Date, DateTime, Float, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -39,6 +39,9 @@ class JobModel(Base):
     applied: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     applied_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True, default=None
+    )
+    follow_up_on: Mapped[Optional[date]] = mapped_column(
+        Date, nullable=True, default=None
     )
     saved: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     saved_at: Mapped[Optional[datetime]] = mapped_column(

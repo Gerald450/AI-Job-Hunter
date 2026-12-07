@@ -19,6 +19,7 @@ from database.crud import (
     get_jobs,
     set_job_applied,
     set_job_flagged,
+    set_job_follow_up,
     set_job_listing,
     set_job_saved,
 )
@@ -279,6 +280,18 @@ def update_job_applied(
     db: Session = Depends(get_db),
 ):
     job = set_job_applied(db, job_id, body.applied)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job
+
+
+@app.patch("/api/jobs/{job_id}/follow-up", response_model=JobResponse)
+def update_job_follow_up(
+    job_id: uuid.UUID,
+    body: FollowUpUpdate,
+    db: Session = Depends(get_db),
+):
+    job = set_job_follow_up(db, job_id, body.follow_up_on)
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
