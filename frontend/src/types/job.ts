@@ -26,6 +26,10 @@ export interface Job {
   sponsorship_available: boolean | null;
   sponsorship_match: string | null;
   sponsorship_confidence: number;
+  /** Company has certified software H-1B filings in the loaded DOL fiscal year. */
+  recent_sponsor?: boolean;
+  recent_sponsor_filings?: number;
+  recent_sponsor_name?: string | null;
   created_at: string;
   updated_at: string;
   /** Saved resume match score when listed with resumeId. */

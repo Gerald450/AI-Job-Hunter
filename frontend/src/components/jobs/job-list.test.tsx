@@ -69,6 +69,7 @@ describe("Jobs page still works", () => {
       expect(screen.getByText("Acme")).toBeInTheDocument();
     });
     expect(screen.getByText("New Grad SWE")).toBeInTheDocument();
+    expect(screen.getByText("Sponsors!")).toBeInTheDocument();
     expect(screen.getByText("No description")).toBeInTheDocument();
     expect(screen.getByText("0%")).toBeInTheDocument();
     expect(screen.getByText("0 of 1 visible")).toBeInTheDocument();

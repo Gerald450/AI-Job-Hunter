@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, computed_field, model_validator
 from processors.age import datetime_to_age_string
+from sponsorship.h1b import recent_sponsor_filings as h1b_filings
+from sponsorship.h1b import recent_sponsor_name as h1b_employer_name
 
 
 def infer_ats_source(apply_url: Optional[str], fallback: str) -> str:
@@ -61,6 +63,22 @@ class JobResponse(BaseModel):
     sponsorship_available: Optional[bool] = None
     sponsorship_match: Optional[str] = None
     sponsorship_confidence: float = 0.0
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def recent_sponsor(self) -> bool:
+        """True when FY2026 certified software H-1B filings match this company."""
+        return h1b_filings(self.company) > 0
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def recent_sponsor_filings(self) -> int:
+        return h1b_filings(self.company)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def recent_sponsor_name(self) -> Optional[str]:
+        return h1b_employer_name(self.company)
     created_at: datetime
     updated_at: datetime
     # Populated when listing with ?resumeId=… from saved resume_analyses.

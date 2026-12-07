@@ -12,6 +12,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatPostedAge } from "@/lib/format";
+import {
+  sponsorshipTag,
+  sponsorshipTagClass,
+  sponsorshipTagTitle,
+} from "@/lib/sponsorship-tag";
 import { cn } from "@/lib/utils";
 import type { Job } from "@/types/job";
 
@@ -89,6 +94,7 @@ export function JobCard({
 }: JobCardProps) {
   const applyUrl = job.apply_url;
   const canApply = Boolean(applyUrl);
+  const tag = sponsorshipTag(job);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isFlagging, setIsFlagging] = useState(false);
@@ -183,6 +189,14 @@ export function JobCard({
               <CardTitle className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                 {job.company}
               </CardTitle>
+              {tag ? (
+                <span
+                  className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ${sponsorshipTagClass(tag)}`}
+                  title={sponsorshipTagTitle(tag, job)}
+                >
+                  {tag}
+                </span>
+              ) : null}
               {matchScore != null ? (
                 <span
                   className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ${matchBadgeClass(matchScore)}`}
