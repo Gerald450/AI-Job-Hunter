@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+from datetime import datetime, timezone
 
 from clients.db import SessionLocal, create_database
 from database.crud import delete_stale_jobs, insert_jobs
 from database.jobmodel import JobModel
 from enrich import enrich_pending_jobs
 from processors.age import load_max_age_days
+from processors.digest import deliver_queue_digest, load_inserted_jobs
 from processors.freshness import refresh_open_postings
 from sources.aggregation import JobAggregationService
 
@@ -36,6 +38,14 @@ def main() -> None:
         type=int,
         default=None,
         help="Max jobs to enrich when --enrich is set (default: all pending).",
+    )
+    parser.add_argument(
+        "--digest",
+        action="store_true",
+        help=(
+            "After ingest, notify about roles this run added to Today's list. "
+            "Applied and flagged roles are left out."
+        ),
     )
     parser.add_argument(
         "--close-check",
@@ -78,6 +88,7 @@ def main() -> None:
         )
 
         logger.info("Upserting %s jobs...", len(normalized))
+        inserted_after = datetime.now(timezone.utc)
         result = insert_jobs(db, normalized)
         count = db.query(JobModel).count()
         logger.info(
@@ -108,6 +119,19 @@ def main() -> None:
                     limit=args.close_check_limit,
                 )
             )
+
+        if args.digest:
+            db.expire_all()
+            inserted = load_inserted_jobs(
+                db,
+                (job.fingerprint for job in normalized),
+                inserted_after,
+            )
+            summary = deliver_queue_digest(inserted)
+            if summary:
+                logger.info("Queue digest\n%s", summary)
+            else:
+                logger.info("Queue digest: no new roles")
     finally:
         db.close()
 
