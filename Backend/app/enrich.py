@@ -11,6 +11,7 @@ from clients.db import SessionLocal, create_database
 from database.jobmodel import JobModel
 from fetchers.exceptions import FetchError
 from fetchers.router import FetcherRouter
+from processors.queue import morning_queue_member
 from sponsorship.service import SponsorshipService
 from sqlalchemy.orm import Session
 
@@ -222,12 +223,22 @@ async def enrich_pending_jobs(
             JobModel.sponsorship_confidence == 0.0,
         )
 
-    query = query.order_by(JobModel.created_at.desc())
-    if limit is not None:
-        query = query.limit(limit)
-
     jobs = query.all()
-    logger.info("Sponsorship enrich: candidates=%s force=%s", len(jobs), force)
+    # Today's list first, so tags exist even when the rest of the catalog is long.
+    def _enrich_order(job: JobModel) -> tuple:
+        created = job.created_at.timestamp() if job.created_at else 0.0
+        return (0 if morning_queue_member(job) else 1, -created)
+
+    jobs.sort(key=_enrich_order)
+    if limit is not None:
+        jobs = jobs[:limit]
+    queue_count = sum(1 for job in jobs if morning_queue_member(job))
+    logger.info(
+        "Sponsorship enrich: candidates=%s queue_first=%s force=%s",
+        len(jobs),
+        queue_count,
+        force,
+    )
 
     service = SponsorshipService()
     router = FetcherRouter()
