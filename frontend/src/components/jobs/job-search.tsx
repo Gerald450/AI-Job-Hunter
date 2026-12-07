@@ -37,7 +37,7 @@ export function JobSearchBar({ value, onChange }: JobSearchBarProps) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <div className="rounded-2xl border border-zinc-200/80 bg-white p-3 sm:p-4">
       <div className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-700">
         <Search className="size-4 text-slate-500" aria-hidden />
         Search jobs

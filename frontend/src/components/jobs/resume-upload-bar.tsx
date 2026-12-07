@@ -62,7 +62,7 @@ export function ResumeUploadBar({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+    <div className="rounded-2xl border border-zinc-200/80 bg-white px-4 py-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-medium text-slate-900">Resume for matching</p>
@@ -75,7 +75,7 @@ export function ResumeUploadBar({
             </p>
           ) : (
             <p className="mt-0.5 text-sm text-slate-500">
-              Upload a PDF or DOCX once — analyses reuse the parsed resume.
+              PDF or DOCX. Used for matching.
             </p>
           )}
         </div>

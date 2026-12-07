@@ -18,8 +18,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "AI Job Hunter",
-  description:
-    "Browse sponsoring new-grad jobs, conferences, and application tracking.",
+  description: "Jobs, conferences, applications, and outreach in one place.",
 };
 
 export default function RootLayout({

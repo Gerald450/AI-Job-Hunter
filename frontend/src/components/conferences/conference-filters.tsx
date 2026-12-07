@@ -96,7 +96,7 @@ export function ConferenceFilters({ value, onChange }: ConferenceFiltersProps) {
 
   return (
     <div
-      className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
+      className="rounded-2xl border border-zinc-200/80 bg-white p-3 sm:p-4"
       data-testid="conference-filters"
     >
       <div className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-700">

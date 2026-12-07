@@ -300,7 +300,7 @@ function TabBar<T extends string>({
 }) {
   return (
     <div
-      className="inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1"
+      className="inline-flex flex-wrap gap-1 rounded-full bg-white p-1 ring-1 ring-zinc-200"
       role="tablist"
       aria-label={ariaLabel}
     >
@@ -314,10 +314,10 @@ function TabBar<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(tab.value)}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+              "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
               selected
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900",
+                ? "bg-zinc-950 text-white"
+                : "text-zinc-500 hover:text-zinc-950",
             )}
           >
             {tab.label}

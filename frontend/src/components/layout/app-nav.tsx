@@ -16,32 +16,36 @@ export function AppNav() {
   const pathname = usePathname();
 
   return (
-    <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-[900px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link
-          href="/"
-          className="text-sm font-semibold tracking-wide text-blue-600"
-        >
-          AI Job Hunter
+    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-[#f6f6f4]/80 backdrop-blur-xl">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 sm:flex sm:h-16 sm:px-6 sm:py-0">
+        <Link href="/" className="flex w-fit items-center gap-2.5">
+          <span className="grid size-8 place-items-center rounded-lg bg-zinc-950 text-[11px] font-semibold tracking-tight text-white">
+            JH
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-zinc-950">
+            Job Hunter
+          </span>
         </Link>
         <nav
-          className="flex flex-wrap items-center gap-1"
+          className="col-span-2 grid w-full grid-cols-2 gap-0.5 rounded-[1.25rem] bg-white p-1 shadow-sm ring-1 ring-zinc-200 sm:order-2 sm:ml-auto sm:flex sm:w-auto sm:rounded-full"
           aria-label="Primary"
         >
           {LINKS.map((link) => {
             const active =
               link.href === "/"
                 ? pathname === "/"
-                : pathname === link.href || pathname.startsWith(`${link.href}/`);
+                : pathname === link.href ||
+                  pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                  "rounded-full px-3 py-1.5 text-center text-sm font-medium transition-colors",
                   active
-                    ? "bg-blue-50 text-blue-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                    ? "bg-zinc-950 text-white"
+                    : "text-zinc-500 hover:text-zinc-950",
                 )}
               >
                 {link.label}

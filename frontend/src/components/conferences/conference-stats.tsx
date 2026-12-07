@@ -13,27 +13,19 @@ export function ConferenceStatsBar({ stats }: { stats: ConferenceStats }) {
       <StatCard
         label="Relevant conferences"
         value={stats.recommended}
-        className="border-slate-200 bg-white text-slate-900"
-        labelClass="text-slate-500"
+        dot="bg-zinc-400"
       />
       <StatCard
         label="With student funding"
         value={stats.with_funding}
-        className="border-amber-200 bg-amber-50/70 text-amber-800"
-        labelClass="text-amber-700"
+        dot="bg-amber-500"
       />
       <StatCard
         label="Deadlines this month"
         value={stats.deadlines_this_month}
-        className="border-rose-200 bg-rose-50/70 text-rose-800"
-        labelClass="text-rose-700"
+        dot="bg-rose-500"
       />
-      <StatCard
-        label="Travel grants"
-        value={stats.travel_grants}
-        className="border-blue-200 bg-blue-50/70 text-blue-800"
-        labelClass="text-blue-700"
-      />
+      <StatCard label="Travel grants" value={stats.travel_grants} dot="bg-blue-500" />
     </div>
   );
 }
@@ -41,20 +33,21 @@ export function ConferenceStatsBar({ stats }: { stats: ConferenceStats }) {
 function StatCard({
   label,
   value,
-  className,
-  labelClass,
+  dot,
 }: {
   label: string;
   value: number;
-  className: string;
-  labelClass: string;
+  dot: string;
 }) {
   return (
-    <div className={`rounded-xl border px-4 py-3 shadow-sm ${className}`}>
-      <p className={`text-xs font-medium uppercase tracking-wide ${labelClass}`}>
-        {label}
-      </p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">
+    <div className="rounded-2xl border border-zinc-200/80 bg-white px-4 py-3.5">
+      <div className="flex items-start gap-2">
+        <span className={`mt-1 size-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
+        <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+          {label}
+        </p>
+      </div>
+      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-950">
         {formatCount(value)}
       </p>
     </div>

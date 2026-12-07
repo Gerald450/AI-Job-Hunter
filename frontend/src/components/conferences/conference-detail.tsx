@@ -101,7 +101,7 @@ export function ConferenceDetail({ conferenceId }: { conferenceId: string }) {
           <MatchScore conference={conference} />
           <EligibilityBadge status={conference.eligibility_status} />
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
           {conference.name}
         </h1>
         {conference.organization ? (
