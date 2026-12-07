@@ -23,7 +23,11 @@ from database.crud import (
     set_job_listing,
     set_job_saved,
 )
-from database.resume_crud import get_match_scores_for_jobs, get_resume_row
+from database.resume_crud import (
+    get_latest_resume,
+    get_match_scores_for_jobs,
+    get_resume_row,
+)
 from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
@@ -408,6 +412,27 @@ async def upload_resume(
     )
 
 
+def _current_resume_response(db: Session) -> CurrentResumeResponse:
+    row = get_latest_resume(db)
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Upload a resume on the Jobs page first.",
+        )
+    return CurrentResumeResponse(
+        resumeId=row.id,
+        filename=row.filename,
+        contentType=row.content_type,
+        size=row.size,
+    )
+
+
+@app.get("/api/resumes/current", response_model=CurrentResumeResponse)
+def current_resume(db: Session = Depends(get_db)):
+    """Latest resume uploaded from the dashboard. The extension uses this too."""
+    return _current_resume_response(db)
+
+
 @app.get("/api/resumes/{resume_id}", response_model=ResumeDetailResponse)
 def get_resume_detail(resume_id: str, db: Session = Depends(get_db)):
     row = get_resume_row(db, resume_id)
@@ -638,6 +663,12 @@ def save_extension_job_description(
         return persist_job_description(db, job_id, body.description)
     except MatchingError as exc:
         raise _http_from_matching(exc) from exc
+
+
+@app.get("/extension/resume", response_model=CurrentResumeResponse)
+def extension_current_resume(db: Session = Depends(get_db)):
+    """Same latest resume the dashboard matcher uses."""
+    return _current_resume_response(db)
 
 
 @app.post("/extension/resumes", response_model=ResumeUploadResponse)

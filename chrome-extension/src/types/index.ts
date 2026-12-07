@@ -356,6 +356,7 @@ export type RecentApplication = z.infer<typeof RecentApplicationSchema>;
 export const MessageTypeSchema = z.enum([
   "PING",
   "GET_SETTINGS",
+  "SYNC_RESUME",
   "UPDATE_SETTINGS",
   "GET_PROFILE",
   "UPDATE_PROFILE",

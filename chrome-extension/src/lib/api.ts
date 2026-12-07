@@ -22,12 +22,18 @@ import {
   type QuestionsResponse,
   type UserProfile,
 } from "@/types";
-import { getSettings } from "@/lib/storage";
+import { getSettings, saveSettings } from "@/lib/storage";
 import { logger } from "@/lib/logger";
 
 const SCOPE = "api";
 const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_RETRIES = 2;
+const NO_RESUME_MESSAGE = "Upload a resume on the Jobs page first.";
+
+const CurrentResumeSchema = z.object({
+  resumeId: z.string().min(1),
+  filename: z.string(),
+});
 
 export class ApiError extends Error {
   constructor(
@@ -113,6 +119,30 @@ function parse<T>(schema: z.ZodType<T>, data: unknown, label: string): T {
 /* Public API                                                                 */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Point the extension at the latest resume stored by the Jobs page upload.
+ * Falls through to the caller when the backend has no resume yet.
+ */
+export async function syncCurrentResume(
+  settings?: ExtensionSettings,
+): Promise<ExtensionSettings> {
+  const s = settings ?? (await getSettings());
+  try {
+    const client = createClient(s);
+    const res = await withRetry(() => client.get("/extension/resume"));
+    const current = parse(CurrentResumeSchema, res.data, "current resume");
+    if (s.resumeId === current.resumeId && s.resumeFilename === current.filename) {
+      return s;
+    }
+    return await saveSettings({
+      resumeId: current.resumeId,
+      resumeFilename: current.filename,
+    });
+  } catch (err) {
+    throw toApiError(err);
+  }
+}
+
 export async function checkHealth(settings?: ExtensionSettings): Promise<boolean> {
   const s = settings ?? (await getSettings());
   try {
@@ -127,7 +157,7 @@ export async function checkHealth(settings?: ExtensionSettings): Promise<boolean
 export async function fetchProfile(
   settings?: ExtensionSettings,
 ): Promise<UserProfile> {
-  const s = settings ?? (await getSettings());
+  const s = await syncCurrentResume(settings);
   try {
     const client = createClient(s);
     const res = await withRetry(() =>
@@ -187,13 +217,9 @@ export async function requestAiAutofill(
   body: AiAutofillRequest,
   settings?: ExtensionSettings,
 ): Promise<AutofillResponse> {
-  const s = settings ?? (await getSettings());
+  const s = await syncCurrentResume(settings);
   if (!s.resumeId) {
-    throw new ApiError(
-      "No resume configured. Upload one and paste the resumeId in Options.",
-      undefined,
-      "NO_RESUME",
-    );
+    throw new ApiError(NO_RESUME_MESSAGE, undefined, "NO_RESUME");
   }
   try {
     const client = createClient(s);
@@ -224,13 +250,9 @@ export async function analyzeJob(
     deferListing?: boolean;
   },
 ): Promise<JobAnalysisResponse> {
-  const s = options?.settings ?? (await getSettings());
+  const s = await syncCurrentResume(options?.settings);
   if (!s.resumeId) {
-    throw new ApiError(
-      "No resume configured. Upload one and paste the resumeId in Options.",
-      undefined,
-      "NO_RESUME",
-    );
+    throw new ApiError(NO_RESUME_MESSAGE, undefined, "NO_RESUME");
   }
   try {
     const client = createClient(s);
@@ -310,9 +332,9 @@ export async function answerQuestions(
 export async function downloadResume(
   settings?: ExtensionSettings,
 ): Promise<File> {
-  const s = settings ?? (await getSettings());
+  const s = await syncCurrentResume(settings);
   if (!s.resumeId) {
-    throw new ApiError("No resume configured", undefined, "NO_RESUME");
+    throw new ApiError(NO_RESUME_MESSAGE, undefined, "NO_RESUME");
   }
   try {
     const client = createClient(s);

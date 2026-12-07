@@ -16,6 +16,7 @@ import {
   requestAutofill,
   saveJobDescription,
   setJobListing,
+  syncCurrentResume,
 } from "@/lib/api";
 import {
   checkAutomationHealth,
@@ -139,6 +140,16 @@ async function handleMessage(
 
     case "GET_SETTINGS":
       return { ok: true, data: await getSettings() };
+
+    case "SYNC_RESUME": {
+      try {
+        return { ok: true, data: await syncCurrentResume() };
+      } catch (err) {
+        const cached = await getSettings();
+        if (cached.resumeId) return { ok: true, data: cached };
+        return fail(err);
+      }
+    }
 
     case "UPDATE_SETTINGS": {
       const partial = message.payload as Partial<ExtensionSettings>;
@@ -451,7 +462,12 @@ async function handleMessage(
 /* -------------------------------------------------------------------------- */
 
 async function buildStatus(tabId?: number): Promise<ExtensionStatus> {
-  const settings = await getSettings();
+  let settings = await getSettings();
+  try {
+    settings = await syncCurrentResume(settings);
+  } catch {
+    /* Keep the last linked resume when the backend is down. */
+  }
   const profile = await getCachedProfile();
   const backendOnline = await checkHealth(settings);
 

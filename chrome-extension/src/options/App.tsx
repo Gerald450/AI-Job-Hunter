@@ -78,6 +78,8 @@ export function App() {
   const [draft, setDraft] = useState<Partial<ExtensionSettings>>({});
   const [profile, setProfile] = useState<UserProfile>(EMPTY_PROFILE);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [resumeNote, setResumeNote] = useState<string | null>(null);
+  const [resumeSyncing, setResumeSyncing] = useState(false);
 
   const form: ExtensionSettings | null = data ? { ...data, ...draft } : null;
 
@@ -85,6 +87,35 @@ export function App() {
     document.documentElement.classList.toggle("dark", Boolean(form?.darkMode));
     document.body.classList.toggle("dark", Boolean(form?.darkMode));
   }, [form?.darkMode]);
+
+  const syncResume = async () => {
+    setResumeSyncing(true);
+    try {
+      const res = (await chrome.runtime.sendMessage({ type: "SYNC_RESUME" })) as {
+        ok?: boolean;
+        data?: ExtensionSettings;
+        error?: string;
+      };
+      if (res?.ok && res.data) {
+        setDraft((prev) => ({
+          ...prev,
+          resumeId: res.data?.resumeId ?? "",
+          resumeFilename: res.data?.resumeFilename ?? "",
+        }));
+        setResumeNote(null);
+      } else {
+        setResumeNote(res?.error || "Upload a resume on the Jobs page first.");
+      }
+    } catch {
+      setResumeNote("Upload a resume on the Jobs page first.");
+    } finally {
+      setResumeSyncing(false);
+    }
+  };
+
+  useEffect(() => {
+    void syncResume();
+  }, []);
 
   useEffect(() => {
     void chrome.runtime
@@ -243,26 +274,35 @@ export function App() {
             </Field>
           </section>
 
-          <section className="flex flex-col gap-4 border-t border-[var(--border)] pt-5">
+          <section className="flex flex-col gap-3 border-t border-[var(--border)] pt-5">
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
               Resume
             </h2>
-            <Field label="Resume ID" hint="Backend identifier for your default resume">
-              <input
-                className={inputClass}
-                value={form.resumeId}
-                onChange={(e) => set("resumeId", e.target.value)}
-                placeholder="resume_abc123"
-              />
-            </Field>
-            <Field label="Resume Filename">
-              <input
-                className={inputClass}
-                value={form.resumeFilename}
-                onChange={(e) => set("resumeFilename", e.target.value)}
-                placeholder="Gerald_Shimo_Resume.pdf"
-              />
-            </Field>
+            <p className="text-[12px] text-[var(--ink-muted)]">
+              Upload once on the Jobs page. This extension uses that same resume
+              for matching, file upload, and school, degree, and field of study.
+            </p>
+            {form.resumeFilename ? (
+              <p className="text-[13px] font-medium text-[var(--ink)]">
+                {form.resumeFilename}
+                <span className="mt-0.5 block text-[11px] font-normal text-[var(--ink-muted)]">
+                  {form.resumeId}
+                </span>
+              </p>
+            ) : (
+              <p className="text-[13px] text-[var(--ink-muted)]">No resume on the server yet.</p>
+            )}
+            {resumeNote ? (
+              <p className="text-[12px] text-red-600">{resumeNote}</p>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => void syncResume()}
+              disabled={resumeSyncing}
+              className="w-fit rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] font-semibold text-[13px] px-3 py-2 transition disabled:opacity-60"
+            >
+              {resumeSyncing ? "Checking…" : "Refresh from Jobs page"}
+            </button>
           </section>
 
           <section className="flex flex-col gap-4 border-t border-[var(--border)] pt-5">
@@ -394,29 +434,32 @@ export function App() {
                 placeholder="LinkedIn"
               />
             </Field>
-            <Field label="School">
+            <Field label="School" hint="From the resume uploaded on the Jobs page">
               <input
                 className={inputClass}
                 value={profile.school ?? ""}
-                onChange={(e) => setProfileField("school", e.target.value)}
-                placeholder="University of Arkansas at Pine Bluff"
+                readOnly
+                placeholder="Filled after you upload a resume"
               />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Degree">
+              <Field label="Degree" hint="From the resume uploaded on the Jobs page">
                 <input
                   className={inputClass}
                   value={profile.degree ?? ""}
-                  onChange={(e) => setProfileField("degree", e.target.value)}
-                  placeholder="Bachelors"
+                  readOnly
+                  placeholder="Filled after you upload a resume"
                 />
               </Field>
-              <Field label="Field of Study">
+              <Field
+                label="Field of Study"
+                hint="From the resume uploaded on the Jobs page"
+              >
                 <input
                   className={inputClass}
                   value={profile.fieldOfStudy ?? ""}
-                  onChange={(e) => setProfileField("fieldOfStudy", e.target.value)}
-                  placeholder="Computer Science"
+                  readOnly
+                  placeholder="Filled after you upload a resume"
                 />
               </Field>
             </div>

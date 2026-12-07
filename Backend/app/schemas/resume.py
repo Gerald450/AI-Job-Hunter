@@ -15,3 +15,12 @@ class ResumeUploadResponse(BaseModel):
 
 class ResumeDownloadRequest(BaseModel):
     resumeId: str = Field(..., min_length=1, description="ID returned from upload")
+
+
+class CurrentResumeResponse(BaseModel):
+    """Latest stored resume, shared by the dashboard matcher and the extension."""
+
+    resumeId: str
+    filename: str
+    contentType: str
+    size: int

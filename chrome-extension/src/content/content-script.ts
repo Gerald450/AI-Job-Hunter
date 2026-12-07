@@ -122,7 +122,7 @@ function send<T = unknown>(
 }
 
 async function loadSettings(): Promise<ExtensionSettings> {
-  const res = await send<ExtensionSettings>({ type: "GET_SETTINGS" });
+  const res = await send<ExtensionSettings>({ type: "SYNC_RESUME" });
   if (res.ok && res.data) {
     settingsCache = res.data;
     logger.configure({ verbose: res.data.debugLogging });
@@ -565,7 +565,7 @@ async function runAiAutofillFallback(ctx: {
 
   if (!settings.resumeId) {
     showAutofillAiError(
-      "No resume configured. Upload one and set resumeId in Options.",
+      "Upload a resume on the Jobs page first.",
     );
     return;
   }
@@ -825,7 +825,7 @@ async function runAnalyzeResume(
     const settings = await loadSettings();
     if (!settings.resumeId) {
       const msg =
-        "No resume configured. Upload via Options (or POST /extension/resumes) and paste the resumeId.";
+        "Upload a resume on the Jobs page first.";
       showAnalysisError(msg, handlers);
       return { ok: false, error: msg };
     }

@@ -39,6 +39,15 @@ def get_resume_row(db: Session, resume_id: str) -> Optional[ResumeModel]:
     return db.query(ResumeModel).filter(ResumeModel.id == resume_id).first()
 
 
+def get_latest_resume(db: Session) -> Optional[ResumeModel]:
+    """The resume uploaded most recently. Dashboard and extension share this row."""
+    return (
+        db.query(ResumeModel)
+        .order_by(ResumeModel.created_at.desc(), ResumeModel.id.desc())
+        .first()
+    )
+
+
 def get_cached_analysis(
     db: Session,
     *,

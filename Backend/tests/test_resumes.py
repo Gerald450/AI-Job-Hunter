@@ -57,6 +57,37 @@ def test_reject_empty_and_bad_type(resume_dir: Path) -> None:
         save_resume(filename="notes.txt", content=b"hello")
 
 
+def test_current_resume_is_the_latest_row(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    import api as api_module
+    from types import SimpleNamespace
+
+    row = SimpleNamespace(
+        id="resume_latest",
+        filename="Gerald_Shimo_Resume.pdf",
+        content_type="application/pdf",
+        size=42,
+    )
+    monkeypatch.setattr(api_module, "get_latest_resume", lambda db: row)
+
+    current = client.get("/api/resumes/current")
+    assert current.status_code == 200, current.text
+    assert current.json()["resumeId"] == "resume_latest"
+    assert current.json()["filename"] == "Gerald_Shimo_Resume.pdf"
+
+    extension = client.get("/extension/resume")
+    assert extension.status_code == 200, extension.text
+    assert extension.json()["resumeId"] == "resume_latest"
+
+
+def test_current_resume_missing(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    import api as api_module
+
+    monkeypatch.setattr(api_module, "get_latest_resume", lambda db: None)
+    response = client.get("/extension/resume")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Upload a resume on the Jobs page first."
+
+
 def test_get_unknown_resume(resume_dir: Path) -> None:
     with pytest.raises(ResumeNotFoundError):
         get_resume("resume_ffffffffffff")
