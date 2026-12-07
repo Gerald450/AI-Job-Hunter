@@ -39,6 +39,13 @@ _NO_SPONSORSHIP_RAW: tuple[str, ...] = (
     r"us\s+work\s+authorization\s+required",
     r"must\s+(?:already\s+)?be\s+authorized\s+to\s+work",
     r"not\s+.*\s+eligible\s+.*\s+visa\s+sponsorship",
+    # "does not now or in the future require sponsorship"
+    r"(?:do|does)\s+not(?:\s+\w+){0,8}\s+require\s+sponsorship",
+    # "eligible to work in the US without sponsorship"
+    # Export-control lines ("without sponsorship for an export license") are not a visa refusal.
+    r"without\s+sponsorship\b(?!\s+for\s+an\s+export)",
+    r"(?:unable|cannot|can\s+not)\s+to\s+consider\s+candidates\s+who\s+require\s+sponsorship",
+    r"will\s+not\s+support\s+any\s+(?:cpt|opt|stem\s*opt|h-?1b|visa)",
 )
 
 # Explicit offers of sponsorship.

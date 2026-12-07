@@ -122,3 +122,16 @@ class SponsorshipDetector:
             matched_phrase=None,
             confidence=0.0,
         )
+
+
+_detector = SponsorshipDetector()
+
+
+def description_refuses_sponsorship(description: str | None) -> str | None:
+    """Phrase when the description explicitly refuses sponsorship, else None."""
+    if description is None or not str(description).strip():
+        return None
+    result = _detector.detect(description)
+    if result.sponsorship is False and result.matched_phrase:
+        return result.matched_phrase
+    return None

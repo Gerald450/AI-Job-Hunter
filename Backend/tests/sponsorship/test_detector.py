@@ -76,6 +76,10 @@ def test_explicit_sponsorship_available(
         "Not eligible for employment sponsorship.",
         "US work authorization required.",
         "U.S. work authorization required.",
+        "This role does not now or in the future require sponsorship of a visa.",
+        "You must be eligible to work in the US without sponsorship.",
+        "We are unable to consider candidates who require sponsorship now or in the future.",
+        "Bruno will not support any CPT, OPT, or STEM OPT plans.",
     ],
 )
 def test_explicit_sponsorship_unavailable(
@@ -174,6 +178,9 @@ def test_normalize_description_collapses_whitespace() -> None:
         "Competitive salary and benefits package.",
         "Remote-friendly culture with great teammates.",
         "Requires 2 years of Python experience.",
+        "Cloudflare roles may be restricted under U.S. export laws without sponsorship for an export license.",
+        "Corporate sponsorships are listed on the careers page.",
+        "Work directly with sponsoring business units during each build.",
     ],
 )
 def test_no_sponsorship_information(
