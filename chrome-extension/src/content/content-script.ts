@@ -121,6 +121,23 @@ function send<T = unknown>(
   });
 }
 
+/** Persist this page's fill rate. A failed log does not block autofill. */
+function logAutofillSummary(ats: string, filled: number, unresolved: number): void {
+  if (filled + unresolved <= 0) return;
+  void send({
+    type: "BACKEND_REQUEST",
+    payload: {
+      action: "autofill_summary",
+      payload: {
+        ats,
+        filled,
+        unresolved,
+        pageUrl: window.location.href,
+      },
+    },
+  });
+}
+
 async function loadSettings(): Promise<ExtensionSettings> {
   const res = await send<ExtensionSettings>({ type: "SYNC_RESUME" });
   if (res.ok && res.data) {
@@ -321,6 +338,7 @@ async function runAutofillPipeline(): Promise<ExtensionResponse> {
         unresolved = collectUnresolvedFields(fields, fill);
         if (unresolved.length === 0) {
           hideAutofillSummary();
+          logAutofillSummary(ats, result.filled, 0);
           showToast({
             kind: "success",
             title: "Autofill Complete",
@@ -339,6 +357,7 @@ async function runAutofillPipeline(): Promise<ExtensionResponse> {
       title: "Autofill Complete",
       message: `Filled ${result.filled} · Review ${result.reviewed}`,
     });
+    logAutofillSummary(ats, result.filled, unresolved.length);
 
     if (unresolved.length === 0 && !resumeUploadFailed) {
       hideAutofillSummary();

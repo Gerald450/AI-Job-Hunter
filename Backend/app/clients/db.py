@@ -1,5 +1,6 @@
 import os
 
+from database import autofillmodel  # noqa: F401 — register AutofillRunModel
 from database import conferencemodel  # noqa: F401 — register Conference* models
 from database import jobmodel  # noqa: F401 — register JobModel with Base
 from database import reachoutmodel  # noqa: F401 — register LinkedInContact
@@ -129,6 +130,26 @@ def ensure_schema():
         )
         conn.execute(
             text("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS posted_at TIMESTAMPTZ")
+        )
+        conn.execute(
+            text(
+                """
+                CREATE TABLE IF NOT EXISTS autofill_runs (
+                    id UUID PRIMARY KEY,
+                    ats VARCHAR NOT NULL,
+                    filled INTEGER NOT NULL,
+                    unresolved INTEGER NOT NULL,
+                    page_url TEXT NOT NULL DEFAULT '',
+                    created_at TIMESTAMPTZ NOT NULL
+                )
+                """
+            )
+        )
+        conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_autofill_runs_ats "
+                "ON autofill_runs (ats)"
+            )
         )
 
         conn.execute(

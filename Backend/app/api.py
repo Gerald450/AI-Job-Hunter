@@ -43,6 +43,8 @@ from resumes.storage import (
     ResumeValidationError,
     get_resume,
 )
+from processors.ats_boards import applied_board_report, record_run
+from schemas.autofill_log import AutofillBoardsResponse, AutofillSummaryIn
 from schemas.analysis import (
     AnalysisResponse,
     AnalyzeRequest,
@@ -750,6 +752,31 @@ async def extension_profile(
     except Exception:
         parsed = ParsedResume()
     return profile_from_parsed(parsed)
+
+
+@app.post("/extension/autofill/summary", status_code=204)
+def log_autofill_summary(
+    body: AutofillSummaryIn,
+    db: Session = Depends(get_db),
+):
+    """Store filled vs leftover counts from the in-page summary panel."""
+    try:
+        record_run(
+            db,
+            ats=body.ats,
+            filled=body.filled,
+            unresolved=body.unresolved,
+            page_url=body.pageUrl or "",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return Response(status_code=204)
+
+
+@app.get("/api/autofill/boards", response_model=AutofillBoardsResponse)
+def autofill_boards(db: Session = Depends(get_db)):
+    """Completion rate per board, limited to boards on the Applied list."""
+    return AutofillBoardsResponse(boards=applied_board_report(db))
 
 
 @app.post("/extension/autofill/ai", response_model=AiAutofillResponse)

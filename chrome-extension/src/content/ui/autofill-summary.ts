@@ -243,8 +243,10 @@ function render(state: PanelState): void {
     actions.appendChild(dismiss);
     body.appendChild(actions);
   } else if (state.kind === "summary") {
+    const total = state.filled + state.unresolved;
+    const pct = total > 0 ? Math.round((100 * state.filled) / total) : 0;
     body.innerHTML = `
-      <p class="stat ok"><strong>✓ ${state.filled}</strong> fields completed</p>
+      <p class="stat ok"><strong>${state.filled} of ${total}</strong> fields filled (${pct}%)</p>
       <p class="stat warn"><strong>⚠ ${state.unresolved}</strong> fields need attention</p>
       ${
         state.unresolvedLabels.length

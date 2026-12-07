@@ -12,6 +12,7 @@ import {
   checkHealth,
   downloadResume,
   fetchProfile,
+  logAutofillSummary,
   requestAiAutofill,
   requestAutofill,
   saveJobDescription,
@@ -338,6 +339,7 @@ async function handleMessage(
       const { action, payload } = message.payload as {
         action:
           | "autofill"
+          | "autofill_summary"
           | "autofill_ai"
           | "questions"
           | "profile"
@@ -355,6 +357,16 @@ async function handleMessage(
                 payload as Parameters<typeof requestAutofill>[0],
               ),
             };
+          case "autofill_summary": {
+            const body = payload as {
+              ats: string;
+              filled: number;
+              unresolved: number;
+              pageUrl?: string;
+            };
+            await logAutofillSummary(body);
+            return { ok: true };
+          }
           case "autofill_ai":
             return {
               ok: true,

@@ -639,4 +639,25 @@ export async function updateContact(
   return response.json();
 }
 
+export interface AutofillBoardRate {
+  ats: string;
+  label: string;
+  applied_jobs: number;
+  runs: number;
+  filled: number;
+  unresolved: number;
+  completion_pct: number | null;
+}
+
+export async function fetchAutofillBoards(): Promise<AutofillBoardRate[]> {
+  const response = await fetch(`${API_BASE_URL}/api/autofill/boards`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(await readErrorDetail(response));
+  }
+  const body = (await response.json()) as { boards: AutofillBoardRate[] };
+  return body.boards;
+}
+
 export { DEFAULT_PAGE_SIZE, API_BASE_URL };

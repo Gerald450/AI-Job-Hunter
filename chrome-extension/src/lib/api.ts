@@ -198,6 +198,15 @@ export interface AiAutofillRequest {
   ats?: string;
 }
 
+export async function logAutofillSummary(
+  body: { ats: string; filled: number; unresolved: number; pageUrl?: string },
+  settings?: ExtensionSettings,
+): Promise<void> {
+  const s = settings ?? (await getSettings());
+  const client = createClient(s);
+  await client.post("/extension/autofill/summary", body);
+}
+
 export async function requestAutofill(
   body: AutofillRequest,
   settings?: ExtensionSettings,

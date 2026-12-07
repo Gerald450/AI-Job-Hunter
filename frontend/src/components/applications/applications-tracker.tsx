@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
 import { ConferenceCard } from "@/components/conferences/conference-card";
@@ -10,6 +10,7 @@ import { ErrorState } from "@/components/jobs/error-state";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
+  fetchAutofillBoards,
   fetchConferences,
   fetchJobs,
   setConferenceSaved,
@@ -127,6 +128,7 @@ export function ApplicationsTracker() {
 
   return (
     <div className="flex flex-col gap-10" data-testid="applications-tracker">
+      <AutofillBoards />
       <section className="space-y-4">
         <h2 className="text-xl font-semibold text-slate-900">Jobs</h2>
         <TabBar
@@ -233,6 +235,55 @@ export function ApplicationsTracker() {
         )}
       </section>
     </div>
+  );
+}
+
+function AutofillBoards() {
+  const query = useQuery({
+    queryKey: ["autofill-boards"],
+    queryFn: fetchAutofillBoards,
+  });
+  const boards = query.data ?? [];
+  if (query.isError || boards.length === 0) return null;
+
+  return (
+    <section className="space-y-3" data-testid="autofill-boards">
+      <div>
+        <h2 className="text-xl font-semibold text-slate-900">
+          Autofill on boards you&apos;ve applied to
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Each rate is filled fields over filled plus leftover, from the
+          summary panel. These are the boards on your Applied list.
+        </p>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {boards.map((board) => {
+          const total = board.filled + board.unresolved;
+          return (
+            <li
+              key={board.ats}
+              className="rounded-2xl border border-zinc-200/80 bg-white px-4 py-3.5"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="font-medium text-zinc-950">{board.label}</p>
+                <p className="text-2xl font-semibold tabular-nums text-zinc-950">
+                  {board.completion_pct === null
+                    ? "—"
+                    : `${board.completion_pct}%`}
+                </p>
+              </div>
+              <p className="mt-1 text-sm text-zinc-500">
+                {board.applied_jobs} applied
+                {board.runs > 0
+                  ? ` · ${board.filled} of ${total} fields across ${board.runs} ${board.runs === 1 ? "form" : "forms"}`
+                  : " · No fills logged yet"}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
