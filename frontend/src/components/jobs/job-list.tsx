@@ -871,21 +871,23 @@ export function JobList() {
 
       <JobSearchBar value={search} onChange={setSearch} />
 
-      <AnalyzeToolbar
-        selectedCount={selectedIds.size}
-        hasResume={Boolean(resumeId)}
-        analyzing={batchAnalyzing}
-        onSelectAllVisible={() =>
-          setSelectedIds(new Set(jobs.map((job) => job.id)))
-        }
-        onClearSelection={() => setSelectedIds(new Set())}
-        onAnalyzeSelected={() => {
-          void runBatch([...selectedIds]);
-        }}
-        onAnalyzeFirstN={(n) => {
-          void runBatch(jobs.slice(0, n).map((job) => job.id));
-        }}
-      />
+      {appliedFilter === "queue" ? (
+        <AnalyzeToolbar
+          selectedCount={selectedIds.size}
+          hasResume={Boolean(resumeId)}
+          analyzing={batchAnalyzing}
+          onSelectAllVisible={() =>
+            setSelectedIds(new Set(jobs.map((job) => job.id)))
+          }
+          onClearSelection={() => setSelectedIds(new Set())}
+          onAnalyzeSelected={() => {
+            void runBatch([...selectedIds]);
+          }}
+          onAnalyzeFirstN={(n) => {
+            void runBatch(jobs.slice(0, n).map((job) => job.id));
+          }}
+        />
+      ) : null}
 
       <BatchResults
         progress={batchProgress}
@@ -945,11 +947,15 @@ export function JobList() {
               selected={selectedIds.has(job.id)}
               onSelectChange={handleSelectChange}
               matchScore={matchByJob[job.id] ?? job.match_score ?? null}
-              canAnalyze={Boolean(resumeId)}
+              canAnalyze={appliedFilter === "queue" && Boolean(resumeId)}
               analyzing={analyzingJobId === job.id}
-              onAnalyze={(j) => {
-                void runSingleAnalyze(j);
-              }}
+              onAnalyze={
+                appliedFilter === "queue"
+                  ? (j) => {
+                      void runSingleAnalyze(j);
+                    }
+                  : undefined
+              }
             />
           ))}
 

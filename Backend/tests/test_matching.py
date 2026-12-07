@@ -19,6 +19,29 @@ from matching.service import (
 from schemas.analysis import ParsedResume, ResumeMatchResult
 
 
+def _queue_job(job: MagicMock) -> MagicMock:
+    """Make a MagicMock pass the morning-queue gate used by analyze_job."""
+    job.applied = False
+    job.saved = False
+    job.flagged = False
+    job.closed = False
+    job.advanced_degree = False
+    job.citizenship_required = False
+    job.clearance_required = False
+    job.no_sponsorship = False
+    job.sponsorship_available = None
+    job.is_active = True
+    job.list_status = None
+    job.min_years_required = None
+    job.role_family = "software_engineering"
+    job.age = "1d"
+    if not isinstance(job.company, str):
+        job.company = "Acme"
+    if not isinstance(job.role, str):
+        job.role = "Software Engineer"
+    return job
+
+
 def test_extract_json_object_plain() -> None:
     data = _extract_json_object('{"overall_match": 80, "summary": "ok"}')
     assert data["overall_match"] == 80
@@ -139,6 +162,7 @@ async def test_analyze_missing_description_skips_llm() -> None:
     job.company = "Acme"
     job.role = "SWE"
     job.location = "Remote"
+    _queue_job(job)
 
     resume = MagicMock()
     resume.id = "resume_aaaaaaaaaaaa"
@@ -175,6 +199,7 @@ async def test_analyze_uses_cache() -> None:
     job.role = "Backend Engineer"
     job.location = "NYC"
     job.apply_url = "https://example.com/job"
+    _queue_job(job)
 
     resume = MagicMock()
     resume.id = "resume_bbbbbbbbbbbb"
@@ -246,6 +271,7 @@ async def test_analyze_calls_llm_and_saves(monkeypatch: pytest.MonkeyPatch) -> N
     job.role = "SWE"
     job.location = ""
     job.apply_url = "https://example.com/job"
+    _queue_job(job)
 
     resume = MagicMock()
     resume.id = "resume_cccccccccccc"

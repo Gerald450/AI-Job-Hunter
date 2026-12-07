@@ -27,6 +27,7 @@ from llm.base import LLMError, LLMProvider, LLMRateLimitError, LLMTimeoutError
 from llm.groq import get_llm_provider
 from matching.cache import description_hash as hash_description
 from processors.normalize import ADVANCED
+from processors.queue import GROQ_QUEUE_MESSAGE, morning_queue_member
 from schemas.analysis import (
     AnalysisResponse,
     ExtensionJobAnalyzeRequest,
@@ -484,6 +485,8 @@ class MatchingService:
     ) -> AnalysisResponse:
         resume = await self.ensure_resume_parsed(db, resume_id)
         job = self._load_job(db, job_id)
+        if not morning_queue_member(job):
+            raise MatchingError(GROQ_QUEUE_MESSAGE, status_code=400)
 
         try:
             resolved, description_persisted = await ensure_job_description(

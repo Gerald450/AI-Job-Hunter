@@ -109,7 +109,11 @@ export function AnalyzeToolbar({
         <p className="mt-2 text-xs text-amber-700">
           Upload a resume above before running analysis.
         </p>
-      ) : null}
+      ) : (
+        <p className="mt-2 text-xs text-slate-500">
+          Groq runs on the jobs in this list.
+        </p>
+      )}
     </div>
   );
 }
