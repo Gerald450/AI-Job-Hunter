@@ -8,6 +8,7 @@ from typing import Any, ClassVar
 from fetchers.base import BaseFetcher, JobDescription
 from fetchers.exceptions import FetchError
 from fetchers.utils import html_to_text, parse_url
+from processors.age import parse_posted_at
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,7 @@ class AshbyFetcher(BaseFetcher):
         title = job.get("title") if isinstance(job.get("title"), str) else None
 
         logger.info("Fetch success: source=%s job_id=%s", self.SOURCE, job_id)
+        posted = parse_posted_at(job.get("publishedAt"))
         return JobDescription(
             description=description,
             source=self.SOURCE,
@@ -41,6 +43,7 @@ class AshbyFetcher(BaseFetcher):
             company=board_name,
             raw=raw,
             url=url,
+            posted_at=posted,
         )
 
     async def _fetch_job(

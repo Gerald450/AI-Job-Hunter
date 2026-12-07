@@ -4,7 +4,8 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, computed_field
+from pydantic import BaseModel, ConfigDict, computed_field, model_validator
+from processors.age import datetime_to_age_string
 
 
 def infer_ats_source(apply_url: Optional[str], fallback: str) -> str:
@@ -38,6 +39,7 @@ class JobResponse(BaseModel):
     location: str
     apply_url: Optional[str]
     age: str
+    posted_at: Optional[datetime] = None
     source: str
     faang: bool
     no_sponsorship: bool
@@ -63,6 +65,13 @@ class JobResponse(BaseModel):
     updated_at: datetime
     # Populated when listing with ?resumeId=… from saved resume_analyses.
     match_score: Optional[int] = None
+
+    @model_validator(mode="after")
+    def refresh_age_from_posted_at(self) -> "JobResponse":
+        """Show age from the stored timestamp so a stale ``3d`` string cannot linger."""
+        if self.posted_at is not None:
+            self.age = datetime_to_age_string(self.posted_at)
+        return self
 
     @computed_field  # type: ignore[prop-decorator]
     @property

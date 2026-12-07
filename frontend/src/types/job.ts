@@ -5,6 +5,8 @@ export interface Job {
   location: string;
   apply_url: string | null;
   age: string;
+  /** ATS publish time when the source stored one. */
+  posted_at?: string | null;
   source: string;
   ats_source: string;
   faang: boolean;

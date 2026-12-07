@@ -9,6 +9,8 @@ from typing import Any, ClassVar
 
 import httpx
 
+from datetime import datetime
+
 from fetchers.exceptions import FetchError
 
 logger = logging.getLogger(__name__)
@@ -35,6 +37,7 @@ class JobDescription:
     company: str | None = None
     raw: dict[str, Any] | None = None
     url: str | None = None
+    posted_at: datetime | None = None
 
 
 class BaseFetcher(ABC):

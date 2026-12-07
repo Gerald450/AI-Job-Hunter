@@ -8,6 +8,7 @@ from typing import Any, ClassVar
 from fetchers.base import BaseFetcher, JobDescription
 from fetchers.exceptions import FetchError
 from fetchers.utils import html_to_text, parse_url
+from processors.age import parse_posted_at
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +59,9 @@ class LeverFetcher(BaseFetcher):
         title = payload.get("text") if isinstance(payload.get("text"), str) else None
 
         logger.info("Fetch success: source=%s posting_id=%s", self.SOURCE, posting_id)
+        posted = parse_posted_at(payload.get("createdAt")) or parse_posted_at(
+            payload.get("updatedAt")
+        )
         return JobDescription(
             description=description,
             source=self.SOURCE,
@@ -65,6 +69,7 @@ class LeverFetcher(BaseFetcher):
             company=company,
             raw=payload,
             url=url,
+            posted_at=posted,
         )
 
     def _parse_lever_url(self, url: str) -> tuple[str, str, bool]:

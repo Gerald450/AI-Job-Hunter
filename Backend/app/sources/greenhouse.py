@@ -129,6 +129,7 @@ class GreenhouseBoardSource:
             "location": location,
             "apply_url": apply_url,
             "age": age,
+            "posted_at": posted,
             "source": self.name,
             "ats": self.name,
             "external_id": str(job_id),

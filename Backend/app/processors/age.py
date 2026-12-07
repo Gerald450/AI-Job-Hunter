@@ -41,13 +41,18 @@ def age_to_hours(age: str) -> int | None:
     return None
 
 
-def datetime_to_age_string(posted_at: datetime, *, now: datetime | None = None) -> str:
-    """Convert a posting timestamp into a compact age string (``3d``, ``2h``)."""
+def hours_since(posted_at: datetime, *, now: datetime | None = None) -> int:
+    """Whole hours since a real posting timestamp. Future dates count as zero."""
     current = now or datetime.now(timezone.utc)
     if posted_at.tzinfo is None:
         posted_at = posted_at.replace(tzinfo=timezone.utc)
-    delta = current - posted_at.astimezone(timezone.utc)
-    hours = max(0, int(delta.total_seconds() // 3600))
+    seconds = (current - posted_at.astimezone(timezone.utc)).total_seconds()
+    return max(0, int(seconds // 3600))
+
+
+def datetime_to_age_string(posted_at: datetime, *, now: datetime | None = None) -> str:
+    """Convert a posting timestamp into a compact age string (``3d``, ``2h``)."""
+    hours = hours_since(posted_at, now=now)
     if hours < 24:
         return f"{hours}h"
     days = hours // 24

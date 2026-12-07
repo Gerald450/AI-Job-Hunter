@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from model.job import Job
+from processors.age import datetime_to_age_string, parse_posted_at
 from processors.apply_url import rewrite_apply_url
 from processors.company_filter import is_excluded_company
 from processors.experience import extract_min_years_required
@@ -112,12 +114,23 @@ def normalize_job(job: dict[str, Any]) -> Job:
     external_id = normalized.get("external_id")
     role_family = normalized.get("role_family")
 
+    posted_raw = normalized.get("posted_at")
+    posted_at = (
+        posted_raw if isinstance(posted_raw, datetime) else parse_posted_at(posted_raw)
+    )
+    age = (
+        datetime_to_age_string(posted_at)
+        if posted_at is not None
+        else str(normalized.get("age") or "unknown")
+    )
+
     return Job(
         company=normalized["company"],
         role=normalized["role"],
         location=normalized["location"],
         apply_url=apply_url,
-        age=str(normalized.get("age") or "unknown"),
+        age=age,
+        posted_at=posted_at,
         fingerprint=normalized["fingerprint"],
         source=str(normalized.get("source") or "unknown"),
         faang=bool(normalized["faang"]),

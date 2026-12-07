@@ -16,6 +16,7 @@ from sponsorship.detector import (
     detect_clearance_required,
 )
 from sponsorship.models import SponsorshipResult
+from processors.age import datetime_to_age_string
 from processors.experience import extract_min_years_required
 
 logger = logging.getLogger(__name__)
@@ -118,4 +119,7 @@ class SponsorshipService:
         """Fetch the job description, detect sponsorship, and store the result."""
         fetcher_router = router or FetcherRouter()
         fetched: JobDescription = await fetcher_router.fetch(job.apply_url)
+        if job.posted_at is None and fetched.posted_at is not None:
+            job.posted_at = fetched.posted_at
+            job.age = datetime_to_age_string(fetched.posted_at)
         return self.detect_and_store(db, job, fetched.description)

@@ -5,7 +5,7 @@ from typing import List, Optional, Tuple
 from database.jobmodel import JobModel
 from model.job import Job
 from processors.age import age_to_hours as parse_age_hours
-from processors.age import is_within_max_age, load_max_age_days
+from processors.age import hours_since, is_within_max_age, load_max_age_days
 from processors.company_filter import is_excluded_company
 from processors.experience import load_max_years_experience
 from sqlalchemy import not_, or_, text
@@ -19,6 +19,14 @@ def age_to_hours(age: str) -> int:
     return 10**9 if hours is None else hours
 
 
+def job_age_hours(job: JobModel) -> int:
+    """Hours since the role was posted. A stored timestamp wins over the age string."""
+    posted = getattr(job, "posted_at", None)
+    if isinstance(posted, datetime):
+        return hours_since(posted)
+    return age_to_hours(getattr(job, "age", None) or "")
+
+
 def delete_stale_jobs(
     db: Session,
     *,
@@ -26,7 +34,8 @@ def delete_stale_jobs(
 ) -> int:
     """Hard-delete jobs older than ``max_age_days``.
 
-    Uses parseable ``age`` when available; otherwise falls back to ``created_at``.
+    Uses ``posted_at`` when the ATS stored one, then a parseable ``age`` string,
+    then ``created_at``.
     Returns the number of rows deleted.
     """
     limit_days = load_max_age_days() if max_age_days is None else max_age_days
@@ -35,6 +44,7 @@ def delete_stale_jobs(
     for job in jobs:
         if is_within_max_age(
             age=job.age,
+            posted_at=job.posted_at,
             fallback_at=job.created_at,
             max_age_days=limit_days,
         ):
@@ -337,7 +347,7 @@ def get_jobs(
     max_age_query = (max_age or "").strip()
     if max_age_query:
         max_hours = age_to_hours(max_age_query)
-        jobs = [job for job in jobs if age_to_hours(job.age) <= max_hours]
+        jobs = [job for job in jobs if job_age_hours(job) <= max_hours]
 
     epoch = datetime.min.replace(tzinfo=timezone.utc)
     if applied is True:
@@ -357,7 +367,7 @@ def get_jobs(
             reverse=True,
         )
     else:
-        jobs.sort(key=lambda job: (age_to_hours(job.age), job.company, job.role))
+        jobs.sort(key=lambda job: (job_age_hours(job), job.company, job.role))
     total = len(jobs)
     return jobs[offset : offset + limit], total
 
@@ -546,6 +556,7 @@ def insert_jobs(db: Session, jobs: List[Job]) -> dict:
             "location": job.location,
             "apply_url": job.apply_url,
             "age": job.age,
+            "posted_at": job.posted_at,
             "fingerprint": job.fingerprint,
             "source": job.source,
             "faang": job.faang,
@@ -578,6 +589,7 @@ def insert_jobs(db: Session, jobs: List[Job]) -> dict:
         index_elements=["fingerprint"],
         set_={
             "age": stmt.excluded.age,
+            "posted_at": text("COALESCE(EXCLUDED.posted_at, jobs.posted_at)"),
             "closed": stmt.excluded.closed,
             "faang": stmt.excluded.faang,
             "apply_url": stmt.excluded.apply_url,

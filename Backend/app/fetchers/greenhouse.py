@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlparse
 from fetchers.base import BaseFetcher, JobDescription
 from fetchers.exceptions import FetchError
 from fetchers.utils import html_to_text, parse_url
+from processors.age import parse_posted_at
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,9 @@ class GreenhouseFetcher(BaseFetcher):
         )
 
         logger.info("Fetch success: source=%s job_id=%s", self.SOURCE, job_id)
+        posted = parse_posted_at(payload.get("first_published")) or parse_posted_at(
+            payload.get("updated_at")
+        )
         return JobDescription(
             description=description,
             source=self.SOURCE,
@@ -62,6 +66,7 @@ class GreenhouseFetcher(BaseFetcher):
             company=company,
             raw=payload,
             url=url,
+            posted_at=posted,
         )
 
     def _parse_greenhouse_url(self, url: str) -> tuple[str, str]:

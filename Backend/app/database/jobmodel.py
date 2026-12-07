@@ -20,6 +20,9 @@ class JobModel(Base):
     location: Mapped[str] = mapped_column(String)
     apply_url: Mapped[str] = mapped_column(String)
     age: Mapped[str] = mapped_column(String)
+    posted_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=None
+    )
     fingerprint: Mapped[str] = mapped_column(String, unique=True)
     source: Mapped[str] = mapped_column(String)
     faang: Mapped[bool] = mapped_column(Boolean)
@@ -81,6 +84,7 @@ class JobModel(Base):
             location=job.location,
             apply_url=job.apply_url,
             age=job.age,
+            posted_at=job.posted_at,
             fingerprint=job.fingerprint,
             source=job.source,
             faang=job.faang,

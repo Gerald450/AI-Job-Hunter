@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -11,6 +12,8 @@ class Job(BaseModel):
     location: str
     apply_url: str
     age: str
+    # ATS publish time when the source provides one. Age strings stay as a fallback.
+    posted_at: Optional[datetime] = None
     fingerprint: str
     source: str
     faang: bool

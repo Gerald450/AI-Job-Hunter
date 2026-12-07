@@ -42,6 +42,8 @@ async def test_greenhouse_board_maps_jobs():
     assert jobs[0].ats == "greenhouse"
     assert jobs[0].apply_url.endswith("/101")
     assert jobs[0].age != "unknown"
+    assert jobs[0].posted_at is not None
+    assert jobs[0].posted_at.year == 2026
 
 
 @pytest.mark.asyncio
@@ -92,6 +94,7 @@ async def test_ashby_board_maps_jobs():
     assert jobs[0].external_id == "abc-123"
     assert jobs[0].ats == "ashby"
     assert "ashbyhq.com" in jobs[0].apply_url
+    assert jobs[0].posted_at is not None
 
 
 @pytest.mark.asyncio
@@ -103,6 +106,7 @@ async def test_lever_board_maps_jobs():
             "text": "New Grad Software Engineer",
             "hostedUrl": "https://jobs.lever.co/netflix/post-1",
             "categories": {"location": "Los Gatos, CA"},
+            "createdAt": 1754059200000,
         }
     ]
     source = LeverBoardSource(companies)
@@ -113,6 +117,7 @@ async def test_lever_board_maps_jobs():
     assert jobs[0].company == "Netflix"
     assert jobs[0].external_id == "post-1"
     assert jobs[0].ats == "lever"
+    assert jobs[0].posted_at is not None
 
 
 @pytest.mark.asyncio
