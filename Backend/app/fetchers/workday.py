@@ -9,7 +9,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from fetchers.base import BaseFetcher, JobDescription
-from fetchers.exceptions import FetchError
+from fetchers.exceptions import FetchError, JobGone
 from fetchers.utils import html_to_text
 from fetchers.workday_client import TenantPatternCache, WorkdayClient
 from fetchers.workday_parser import normalize_workday_payload, parse_workday_url
@@ -114,7 +114,7 @@ class WorkdayFetcher(BaseFetcher):
         response = await self._get(url, accept_json=False)
 
         if response.status_code == 404:
-            raise FetchError("Workday job not found", url=url)
+            raise JobGone("Workday job not found", url=url)
         if response.status_code == 403:
             raise FetchError("Workday page forbidden (403)", url=url)
         self._ensure_ok(response, not_found_message="Workday job not found")

@@ -11,6 +11,7 @@ from database.crud import delete_stale_jobs, insert_jobs
 from database.jobmodel import JobModel
 from enrich import enrich_pending_jobs
 from processors.age import load_max_age_days
+from processors.freshness import refresh_open_postings
 from sources.aggregation import JobAggregationService
 
 logging.basicConfig(
@@ -35,6 +36,20 @@ def main() -> None:
         type=int,
         default=None,
         help="Max jobs to enrich when --enrich is set (default: all pending).",
+    )
+    parser.add_argument(
+        "--close-check",
+        action="store_true",
+        help=(
+            "Re-fetch apply URLs for open roles and mark closed when the ATS "
+            "says the posting is gone."
+        ),
+    )
+    parser.add_argument(
+        "--close-check-limit",
+        type=int,
+        default=None,
+        help="Max open roles to re-check when --close-check is set.",
     )
     args = parser.parse_args()
 
@@ -71,10 +86,27 @@ def main() -> None:
             count,
         )
 
+        checked_ids: list = []
         if args.enrich:
             logger.info("Running sponsorship enrichment...")
-            asyncio.run(
+            enrich_result = asyncio.run(
                 enrich_pending_jobs(db, limit=args.enrich_limit, force=False)
+            )
+            checked_ids = list(enrich_result.get("checked_ids") or [])
+
+        if args.close_check:
+            from enrich import rewrite_broken_apply_urls
+
+            fixed = rewrite_broken_apply_urls(db)
+            if fixed:
+                logger.info("Rewrote %s apply URLs before the closed check", fixed)
+            logger.info("Re-checking open apply URLs...")
+            asyncio.run(
+                refresh_open_postings(
+                    db,
+                    skip_ids=checked_ids,
+                    limit=args.close_check_limit,
+                )
             )
     finally:
         db.close()

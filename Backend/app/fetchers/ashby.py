@@ -6,7 +6,7 @@ import logging
 from typing import Any, ClassVar
 
 from fetchers.base import BaseFetcher, JobDescription
-from fetchers.exceptions import FetchError
+from fetchers.exceptions import FetchError, JobGone
 from fetchers.utils import html_to_text, parse_url
 from processors.age import parse_posted_at
 
@@ -84,7 +84,7 @@ class AshbyFetcher(BaseFetcher):
 
         matched = self._find_job(jobs, job_id)
         if matched is None:
-            raise FetchError("Ashby job not found on board", url=url)
+            raise JobGone("Ashby job not found on board", url=url)
 
         return matched, board_payload
 

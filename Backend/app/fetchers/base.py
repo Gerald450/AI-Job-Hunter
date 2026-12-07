@@ -11,7 +11,7 @@ import httpx
 
 from datetime import datetime
 
-from fetchers.exceptions import FetchError
+from fetchers.exceptions import FetchError, JobGone
 
 logger = logging.getLogger(__name__)
 
@@ -104,7 +104,7 @@ class BaseFetcher(ABC):
         """Raise ``FetchError`` for non-success HTTP statuses."""
         if response.status_code == 404:
             logger.error("Job not found: %s", response.url)
-            raise FetchError(not_found_message, url=str(response.url))
+            raise JobGone(not_found_message, url=str(response.url))
         if response.status_code >= 400:
             logger.error(
                 "API request failed (%s): %s",

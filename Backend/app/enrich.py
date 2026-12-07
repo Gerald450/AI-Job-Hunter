@@ -6,10 +6,11 @@ import argparse
 import asyncio
 import logging
 import uuid
+from datetime import datetime, timezone
 
 from clients.db import SessionLocal, create_database
 from database.jobmodel import JobModel
-from fetchers.exceptions import FetchError
+from fetchers.exceptions import FetchError, JobGone
 from fetchers.router import FetcherRouter
 from processors.queue import morning_queue_member
 from sponsorship.service import SponsorshipService
@@ -166,6 +167,16 @@ async def enrich_job(
     try:
         await service.enrich_from_url(db, job, router=router)
         return True
+    except JobGone:
+        job.closed = True
+        job.updated_at = datetime.now(timezone.utc)
+        db.commit()
+        logger.info(
+            "Posting closed during enrich job=%s url=%s",
+            job.id,
+            job.apply_url,
+        )
+        return False
     except FetchError:
         logger.warning(
             "Sponsorship enrich skipped: fetch failed job=%s url=%s",
@@ -214,7 +225,7 @@ async def enrich_pending_jobs(
             experience_stamped,
         )
 
-    query = db.query(JobModel)
+    query = db.query(JobModel).filter(JobModel.closed.is_(False))
     if job_ids:
         query = query.filter(JobModel.id.in_(job_ids))
     elif not force:
@@ -244,8 +255,10 @@ async def enrich_pending_jobs(
     router = FetcherRouter()
     ok = 0
     failed = 0
+    checked_ids: list[uuid.UUID] = []
 
     for job in jobs:
+        checked_ids.append(job.id)
         success = await enrich_job(db, job, service=service, router=router)
         if success:
             ok += 1
@@ -253,7 +266,12 @@ async def enrich_pending_jobs(
             failed += 1
 
     logger.info("Sponsorship enrich complete: ok=%s failed=%s", ok, failed)
-    return {"ok": ok, "failed": failed, "total": len(jobs)}
+    return {
+        "ok": ok,
+        "failed": failed,
+        "total": len(jobs),
+        "checked_ids": checked_ids,
+    }
 
 
 def main() -> None:
