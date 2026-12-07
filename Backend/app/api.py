@@ -233,6 +233,7 @@ def list_jobs(
         company=company,
         source=source,
         max_age=max_age,
+        queue=queue,
         limit=limit,
         offset=offset,
     )
