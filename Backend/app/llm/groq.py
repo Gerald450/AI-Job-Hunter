@@ -14,6 +14,7 @@ from llm.prompts import (
     MAP_FORM_FIELDS_SYSTEM,
     MATCH_RESUME_SYSTEM,
     PARSE_RESUME_SYSTEM,
+    TAILOR_MATCH_ADDENDUM,
     build_map_form_fields_user_prompt,
     build_match_user_prompt,
     build_parse_user_prompt,
@@ -26,6 +27,22 @@ GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 DEFAULT_TIMEOUT_S = 60.0
 MAX_TEXT_CHARS = 24_000
+
+
+def _clean_bullets(value: Any) -> list[str]:
+    """Keep at most three non-empty resume bullets from the model."""
+    if not isinstance(value, list):
+        return []
+    bullets: list[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            continue
+        text = item.strip()
+        if text:
+            bullets.append(text)
+        if len(bullets) == 3:
+            break
+    return bullets
 
 _JSON_FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)```", re.IGNORECASE)
 
@@ -154,14 +171,19 @@ class GroqProvider(LLMProvider):
         location: str,
         description: str,
         sponsorship: dict[str, Any] | None = None,
+        tailor: bool = False,
     ) -> ResumeMatchResult:
         if isinstance(parsed_resume, ParsedResume):
             resume_dict = parsed_resume.model_dump()
         else:
             resume_dict = parsed_resume
 
+        system = MATCH_RESUME_SYSTEM
+        if tailor:
+            system = f"{MATCH_RESUME_SYSTEM}\n{TAILOR_MATCH_ADDENDUM}"
+
         data = await self._chat_json(
-            system=MATCH_RESUME_SYSTEM,
+            system=system,
             user=build_match_user_prompt(
                 parsed_resume=resume_dict,
                 job_title=job_title,
@@ -169,11 +191,15 @@ class GroqProvider(LLMProvider):
                 location=location,
                 description=_truncate(description),
                 sponsorship=sponsorship,
+                tailor=tailor,
             ),
         )
         # Normalize common alias from the prompt wording.
         if "recommended_improvements" not in data and "recommendations" in data:
             data["recommended_improvements"] = data.pop("recommendations")
+        data["rewritten_bullets"] = _clean_bullets(data.get("rewritten_bullets"))
+        why = data.get("why_this_role")
+        data["why_this_role"] = why.strip() if isinstance(why, str) else ""
         return ResumeMatchResult.model_validate(data)
 
     async def map_form_fields(

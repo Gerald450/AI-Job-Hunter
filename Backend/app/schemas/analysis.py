@@ -49,6 +49,8 @@ class ResumeMatchResult(BaseModel):
     matched_keywords: list[str] = Field(default_factory=list)
     missing_keywords: list[str] = Field(default_factory=list)
     confidence: Literal["High", "Medium", "Low"] = "Medium"
+    rewritten_bullets: list[str] = Field(default_factory=list)
+    why_this_role: str = ""
 
 
 class AnalyzeRequest(BaseModel):
@@ -144,3 +146,5 @@ class AnalysisResponse(BaseModel):
     # Present when the extension should ask how to list this job.
     askListing: bool = False
     listStatus: Optional[Literal["applied", "not_applied", "hidden"]] = None
+    rewritten_bullets: list[str] = Field(default_factory=list)
+    why_this_role: str = ""

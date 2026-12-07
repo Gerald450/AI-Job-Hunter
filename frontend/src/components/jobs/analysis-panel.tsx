@@ -119,6 +119,22 @@ export function AnalysisPanel({
               </span>
             </div>
 
+            {analysis.why_this_role ? (
+              <div>
+                <h4 className="text-sm font-semibold text-slate-800">
+                  Why this role
+                </h4>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                  {analysis.why_this_role}
+                </p>
+              </div>
+            ) : null}
+
+            <ListSection
+              title="Rewritten bullets"
+              items={analysis.rewritten_bullets ?? []}
+            />
+
             {analysis.summary ? (
               <p className="text-sm leading-relaxed text-slate-700">
                 {analysis.summary}

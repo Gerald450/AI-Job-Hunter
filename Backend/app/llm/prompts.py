@@ -81,6 +81,21 @@ Rules:
 - Be specific and actionable in recommended_improvements.
 """
 
+TAILOR_MATCH_ADDENDUM = """
+Also include these fields in the same JSON object:
+{
+  "rewritten_bullets": ["", "", ""],
+  "why_this_role": ""
+}
+rewritten_bullets: exactly three resume bullets the candidate could paste
+for this role. Each bullet must come from experience, projects, or leadership
+already on the resume. Rewrite the wording for this job. Do not invent
+employers, metrics, tools, or outcomes that are not in the resume. One line
+each, starting with a verb.
+why_this_role: one or two sentences on why this specific role fits the
+candidate's real background. No generic praise.
+"""
+
 
 def build_parse_user_prompt(resume_text: str) -> str:
     return f"Parse this resume:\n\n{resume_text}"
@@ -94,6 +109,7 @@ def build_match_user_prompt(
     location: str,
     description: str,
     sponsorship: dict[str, Any] | None = None,
+    tailor: bool = False,
 ) -> str:
     resume_json = json.dumps(parsed_resume, ensure_ascii=False, indent=2)
     parts = [
@@ -122,6 +138,8 @@ def build_match_user_prompt(
             "denied, overall_match must drop drastically (typically ≤25).",
         ]
     )
+    if tailor:
+        parts.extend(["", TAILOR_MATCH_ADDENDUM.strip()])
     return "\n".join(parts)
 
 

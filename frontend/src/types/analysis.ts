@@ -32,6 +32,8 @@ export interface AnalysisResult {
   llm_provider: string;
   cached: boolean;
   created_at?: string | null;
+  rewritten_bullets?: string[];
+  why_this_role?: string;
 }
 
 export type BatchResultStatus = "completed" | "failed" | "pending";

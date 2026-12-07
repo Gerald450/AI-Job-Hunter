@@ -101,6 +101,12 @@ def _job_list_status(job: JobModel) -> str | None:
     return None
 
 
+def _text_list(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, str)]
+
+
 def analysis_to_response(
     row: ResumeAnalysisModel,
     *,
@@ -139,6 +145,8 @@ def analysis_to_response(
         atsSource=ats_source,
         askListing=ask_listing,
         listStatus=list_status if list_status in ("applied", "not_applied", "hidden") else None,
+        rewritten_bullets=_text_list(getattr(row, "rewritten_bullets", None)),
+        why_this_role=row.why_this_role if isinstance(getattr(row, "why_this_role", None), str) else "",
     )
 
 
@@ -495,6 +503,7 @@ class MatchingService:
             refresh=refresh,
             can_save_description=False,
             description_persisted=description_persisted,
+            tailor=True,
         )
 
     async def analyze_from_extension(
@@ -622,6 +631,7 @@ class MatchingService:
         can_save_description: bool = False,
         description_persisted: bool = False,
         ask_listing: bool = False,
+        tailor: bool = False,
     ) -> AnalysisResponse:
         if job_denies_sponsorship(job, description):
             flags_known = (
@@ -671,6 +681,7 @@ class MatchingService:
                 location=job.location or "",
                 description=description,
                 sponsorship=sponsorship,
+                tailor=tailor,
             )
             if job_denies_sponsorship(job, description):
                 result = apply_no_sponsorship_penalty(result)

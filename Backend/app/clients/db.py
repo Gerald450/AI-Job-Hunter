@@ -222,6 +222,18 @@ def ensure_schema():
                 """
             )
         )
+        conn.execute(
+            text(
+                "ALTER TABLE resume_analyses "
+                "ADD COLUMN IF NOT EXISTS rewritten_bullets JSONB NOT NULL DEFAULT '[]'::jsonb"
+            )
+        )
+        conn.execute(
+            text(
+                "ALTER TABLE resume_analyses "
+                "ADD COLUMN IF NOT EXISTS why_this_role TEXT NOT NULL DEFAULT ''"
+            )
+        )
 
 
 def create_database():

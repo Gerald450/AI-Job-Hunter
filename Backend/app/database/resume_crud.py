@@ -126,6 +126,8 @@ def save_analysis(
         existing.confidence = result.confidence
         existing.llm_provider = llm_provider
         existing.description_hash = description_hash
+        existing.rewritten_bullets = list(result.rewritten_bullets)
+        existing.why_this_role = result.why_this_role or ""
         existing.created_at = now
         db.commit()
         db.refresh(existing)
@@ -144,6 +146,8 @@ def save_analysis(
         confidence=result.confidence,
         llm_provider=llm_provider,
         description_hash=description_hash,
+        rewritten_bullets=list(result.rewritten_bullets),
+        why_this_role=result.why_this_role or "",
         created_at=now,
     )
     db.add(row)

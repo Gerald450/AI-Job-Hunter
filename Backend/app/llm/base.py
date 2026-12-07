@@ -43,6 +43,7 @@ class LLMProvider(ABC):
         location: str,
         description: str,
         sponsorship: dict[str, Any] | None = None,
+        tailor: bool = False,
     ) -> ResumeMatchResult:
         """Score resume alignment against a job description."""
 

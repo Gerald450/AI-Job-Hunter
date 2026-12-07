@@ -59,6 +59,30 @@ def test_match_prompt_weighs_years_of_experience() -> None:
     assert "≤25" in user or "drastically" in user.lower()
 
 
+def test_tailor_prompt_asks_for_bullets_and_why() -> None:
+    from llm.prompts import TAILOR_MATCH_ADDENDUM, build_match_user_prompt
+
+    user = build_match_user_prompt(
+        parsed_resume={"experience": [{"company": "Lab", "bullets": ["Built APIs"]}]},
+        job_title="Software Engineer",
+        company="Acme",
+        location="Remote",
+        description="Build APIs.",
+        tailor=True,
+    )
+    assert "rewritten_bullets" in user
+    assert "why_this_role" in user
+    assert "exactly three" in TAILOR_MATCH_ADDENDUM.lower()
+    plain = build_match_user_prompt(
+        parsed_resume={"skills": ["Python"]},
+        job_title="SWE",
+        company="Acme",
+        location="Remote",
+        description="Build APIs.",
+    )
+    assert "rewritten_bullets" not in plain
+
+
 def test_apply_no_sponsorship_penalty_caps_score() -> None:
     from matching.service import (
         NO_SPONSORSHIP_SCORE_CAP,
@@ -839,6 +863,49 @@ async def test_groq_provider_parse_validates(monkeypatch: pytest.MonkeyPatch) ->
 
 
 @pytest.mark.asyncio
+async def test_groq_analyze_keeps_three_rewritten_bullets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    provider = GroqProvider(api_key="test-key", model="test-model")
+
+    async def fake_chat(**kwargs: Any) -> dict[str, Any]:
+        assert "rewritten_bullets" in kwargs["system"]
+        return {
+            "overall_match": 80,
+            "summary": "Fits the API work.",
+            "strengths": ["Python"],
+            "missing_skills": [],
+            "recommended_improvements": [],
+            "matched_keywords": ["Python"],
+            "missing_keywords": [],
+            "confidence": "High",
+            "rewritten_bullets": [
+                "Built APIs used by the lab.",
+                "Shipped a search index.",
+                "Mentored two interns.",
+                "Extra bullet that should drop.",
+            ],
+            "why_this_role": "The role is the same API work already on the resume.",
+        }
+
+    monkeypatch.setattr(provider, "_chat_json", fake_chat)
+    result = await provider.analyze_resume(
+        parsed_resume={"skills": ["Python"]},
+        job_title="Software Engineer",
+        company="Acme",
+        location="Remote",
+        description="Build APIs.",
+        tailor=True,
+    )
+    assert result.rewritten_bullets == [
+        "Built APIs used by the lab.",
+        "Shipped a search index.",
+        "Mentored two interns.",
+    ]
+    assert result.why_this_role.startswith("The role is")
+
+
+@pytest.mark.asyncio
 async def test_dead_role_is_not_sent_to_the_model() -> None:
     from matching.service import SponsorshipCapError
 
@@ -857,6 +924,7 @@ async def test_dead_role_is_not_sent_to_the_model() -> None:
             job=job,
             description="Build APIs.",
             refresh=True,
+            tailor=True,
         )
 
     llm.analyze_resume.assert_not_called()

@@ -151,7 +151,20 @@ export function BatchResults({
                           {row.error}
                         </span>
                       ) : (
-                        row.summary || "—"
+                        <div className="space-y-1.5">
+                          {row.analysis?.why_this_role ? (
+                            <p>{row.analysis.why_this_role}</p>
+                          ) : (
+                            <p>{row.summary || "—"}</p>
+                          )}
+                          {row.analysis?.rewritten_bullets?.length ? (
+                            <ul className="list-disc space-y-0.5 pl-4 text-slate-700">
+                              {row.analysis.rewritten_bullets.map((bullet) => (
+                                <li key={bullet}>{bullet}</li>
+                              ))}
+                            </ul>
+                          ) : null}
+                        </div>
                       )}
                     </td>
                   </tr>

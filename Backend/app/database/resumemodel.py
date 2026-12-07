@@ -55,6 +55,8 @@ class ResumeAnalysisModel(Base):
     confidence: Mapped[str] = mapped_column(String(16), default="Medium")
     llm_provider: Mapped[str] = mapped_column(String(32), default="groq")
     description_hash: Mapped[str] = mapped_column(String(64))
+    rewritten_bullets: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    why_this_role: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
