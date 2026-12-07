@@ -8,6 +8,7 @@ from processors.age import age_to_hours as parse_age_hours
 from processors.age import hours_since, is_within_max_age, load_max_age_days
 from processors.company_filter import is_excluded_company
 from processors.experience import load_max_years_experience
+from processors.queue import morning_queue_member, morning_queue_sort_key
 from sponsorship.detector import description_refuses_sponsorship
 from sqlalchemy import not_, or_, text
 from sqlalchemy.dialects.postgresql import insert
@@ -339,9 +340,16 @@ def get_jobs(
     company: Optional[str] = None,
     source: Optional[str] = None,
     max_age: Optional[str] = None,
+    queue: bool = False,
     limit: int = 25,
     offset: int = 0,
 ) -> Tuple[List[JobModel], int]:
+    if queue:
+        # Today's list is unapplied. Saved and flagged stay on their own tabs.
+        applied = False
+        saved = None
+        flagged = None
+
     gates = resolve_job_list_gates(
         sponsoring_only=sponsoring_only,
         exclude_closed=exclude_closed,
@@ -388,8 +396,13 @@ def get_jobs(
         max_hours = age_to_hours(max_age_query)
         jobs = [job for job in jobs if job_age_hours(job) <= max_hours]
 
+    if queue:
+        jobs = [job for job in jobs if morning_queue_member(job)]
+
     epoch = datetime.min.replace(tzinfo=timezone.utc)
-    if applied is True:
+    if queue:
+        jobs.sort(key=morning_queue_sort_key)
+    elif applied is True:
         # Recently applied first (applied_at); fall back to updated_at for legacy rows.
         jobs.sort(
             key=lambda job: job.applied_at or job.updated_at or epoch,

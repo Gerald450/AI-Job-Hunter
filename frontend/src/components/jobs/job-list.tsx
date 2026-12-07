@@ -49,6 +49,7 @@ import type {
 } from "@/types/job";
 
 const FILTERS: { value: AppliedFilter; label: string }[] = [
+  { value: "queue", label: "Today" },
   { value: "all", label: "All Jobs" },
   { value: "not_applied", label: "Not Applied" },
   { value: "applied", label: "Applied" },
@@ -241,10 +242,10 @@ function shouldKeepJob(
 ): boolean {
   if (filter === "flagged") return Boolean(flagged);
   if (filter === "saved") return Boolean(saved) && !flagged;
-  // Main lists (all / applied / not_applied) hide saved and flagged jobs.
+  // Today, All, Applied, and Not Applied hide saved and flagged jobs.
   if (saved || flagged) return false;
   if (filter === "applied") return applied;
-  if (filter === "not_applied") return !applied;
+  if (filter === "not_applied" || filter === "queue") return !applied;
   return true;
 }
 
@@ -436,7 +437,7 @@ function patchFlaggedCache(
 
 export function JobList() {
   const queryClient = useQueryClient();
-  const [appliedFilter, setAppliedFilter] = useState<AppliedFilter>("all");
+  const [appliedFilter, setAppliedFilter] = useState<AppliedFilter>("queue");
   const [search, setSearch] = useState<JobSearchFilters>(EMPTY_SEARCH);
   const debouncedCompany = useDebouncedValue(search.company, 300);
   const debouncedSource = useDebouncedValue(search.source, 300);
@@ -890,11 +891,16 @@ export function JobList() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <AppliedFilterBar
           value={appliedFilter}
-          onChange={setAppliedFilter}
+          onChange={(next) => {
+            setAppliedFilter(next);
+            setSelectedIds(new Set());
+          }}
         />
         <p className="text-sm text-slate-500">
           {filteredTotal === 0
-            ? "No matching roles"
+            ? appliedFilter === "queue"
+              ? "No roles for today"
+              : "No matching roles"
             : jobs.length === 1
               ? "Showing 1 role"
               : `Showing ${formatCount(jobs.length)} of ${formatCount(filteredTotal)} roles`}
@@ -907,6 +913,8 @@ export function JobList() {
           message={
             hasSearch
               ? "No jobs match your search. Try a different company, source, or age."
+              : appliedFilter === "queue"
+                ? "No unapplied roles from the last 7 days in software, AI/ML, or product. The 7:15 refresh adds new ones here."
               : appliedFilter === "applied"
                 ? "No applied jobs yet. Click Apply on a role to track it here."
                 : appliedFilter === "saved"

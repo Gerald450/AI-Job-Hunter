@@ -19,6 +19,7 @@ describe("Jobs page still works", () => {
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
         expect(url).toContain("/api/jobs");
+        expect(url).toContain("queue=true");
         expect(url).not.toContain("/api/conferences");
         return {
           ok: true,

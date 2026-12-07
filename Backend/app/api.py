@@ -58,12 +58,17 @@ from schemas.autofill import (
 from schemas.job import (
     AppliedUpdate,
     FlaggedUpdate,
+    FollowUpUpdate,
     JobListResponse,
     JobResponse,
     JobStats,
     SavedUpdate,
 )
-from schemas.resume import ResumeDownloadRequest, ResumeUploadResponse
+from schemas.resume import (
+    CurrentResumeResponse,
+    ResumeDownloadRequest,
+    ResumeUploadResponse,
+)
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
@@ -197,6 +202,13 @@ def list_jobs(
     max_age: Optional[str] = Query(
         None,
         description="Only jobs at most this old (e.g. 24h, 7d, 1mo).",
+    ),
+    queue: bool = Query(
+        False,
+        description=(
+            "Today's list: posted in the last 7 days (hours or days only), "
+            "wanted role family, not applied. Unknown and Recent Sponsor stay."
+        ),
     ),
     resumeId: Optional[str] = Query(
         None,

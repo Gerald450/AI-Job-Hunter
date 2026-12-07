@@ -64,6 +64,10 @@ export async function fetchJobs(
     offset: String(offset),
   });
 
+  if (appliedFilter === "queue") {
+    search.set("queue", "true");
+  }
+
   const applied = appliedQueryValue(appliedFilter);
   if (applied !== null) {
     search.set("applied", applied);

@@ -7,7 +7,7 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({
-  message = "No sponsoring new grad jobs available right now.",
+  message = "No jobs in this list right now.",
   children,
 }: EmptyStateProps) {
   return (

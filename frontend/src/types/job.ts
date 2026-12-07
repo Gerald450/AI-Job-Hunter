@@ -56,6 +56,7 @@ export interface JobListResponse {
 }
 
 export type AppliedFilter =
+  | "queue"
   | "all"
   | "not_applied"
   | "applied"
