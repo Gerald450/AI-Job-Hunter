@@ -56,6 +56,8 @@ describe("Jobs page still works", () => {
               remaining: 1,
               saved: 0,
               flagged: 0,
+              missing_description: 0,
+              missing_description_pct: 0,
             },
           }),
         };
@@ -67,6 +69,9 @@ describe("Jobs page still works", () => {
       expect(screen.getByText("Acme")).toBeInTheDocument();
     });
     expect(screen.getByText("New Grad SWE")).toBeInTheDocument();
+    expect(screen.getByText("No description")).toBeInTheDocument();
+    expect(screen.getByText("0%")).toBeInTheDocument();
+    expect(screen.getByText("0 of 1 visible")).toBeInTheDocument();
     expect(screen.getByText("Greenhouse")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /View job posting/i }),

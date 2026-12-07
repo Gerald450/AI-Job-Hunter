@@ -77,49 +77,49 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-function JobStatsBar({ stats }: { stats: JobStats }) {
+function Metric({
+  label,
+  value,
+  hint,
+  dot,
+}: {
+  label: string;
+  value: number | string;
+  hint?: string;
+  dot: string;
+}) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          Total Jobs
-        </p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
-          {formatCount(stats.total)}
+    <div className="rounded-2xl border border-zinc-200/80 bg-white px-4 py-3.5">
+      <div className="flex items-start gap-2">
+        <span className={cn("mt-1 size-1.5 shrink-0 rounded-full", dot)} aria-hidden />
+        <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+          {label}
         </p>
       </div>
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 shadow-sm">
-        <p className="text-xs font-medium uppercase tracking-wide text-emerald-700">
-          Applied
-        </p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-emerald-800">
-          {formatCount(stats.applied)}
-        </p>
-      </div>
-      <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 shadow-sm">
-        <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
-          Saved
-        </p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-amber-800">
-          {formatCount(stats.saved)}
-        </p>
-      </div>
-      <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3 shadow-sm">
-        <p className="text-xs font-medium uppercase tracking-wide text-rose-700">
-          Flagged
-        </p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-rose-800">
-          {formatCount(stats.flagged ?? 0)}
-        </p>
-      </div>
-      <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 shadow-sm">
-        <p className="text-xs font-medium uppercase tracking-wide text-blue-700">
-          Remaining
-        </p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-blue-800">
-          {formatCount(stats.remaining)}
-        </p>
-      </div>
+      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-950">
+        {typeof value === "number" ? formatCount(value) : value}
+      </p>
+      {hint ? <p className="mt-1 text-xs text-zinc-500">{hint}</p> : null}
+    </div>
+  );
+}
+
+function JobStatsBar({ stats }: { stats: JobStats }) {
+  const missing = stats.missing_description ?? 0;
+  const share = stats.missing_description_pct ?? 0;
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <Metric label="Total Jobs" value={stats.total} dot="bg-zinc-400" />
+      <Metric label="Applied" value={stats.applied} dot="bg-emerald-500" />
+      <Metric label="Saved" value={stats.saved} dot="bg-amber-500" />
+      <Metric label="Flagged" value={stats.flagged ?? 0} dot="bg-rose-500" />
+      <Metric label="Remaining" value={stats.remaining} dot="bg-blue-500" />
+      <Metric
+        label="No description"
+        value={`${share}%`}
+        hint={`${missing} of ${stats.total} visible`}
+        dot="bg-orange-500"
+      />
     </div>
   );
 }
@@ -259,6 +259,8 @@ const EMPTY_STATS: JobStats = {
   remaining: 0,
   saved: 0,
   flagged: 0,
+  missing_description: 0,
+  missing_description_pct: 0,
 };
 
 function patchJobsCache(

@@ -187,6 +187,10 @@ def get_job_stats(
     jobs = _without_excluded_companies(query.all())
     total = len(jobs)
     applied = sum(1 for job in jobs if job.applied)
+    missing_description = sum(1 for job in jobs if not (job.description or "").strip())
+    missing_description_pct = (
+        round(100 * missing_description / total) if total else 0
+    )
     saved_rows = _without_excluded_companies(
         db.query(JobModel)
         .filter(
@@ -212,6 +216,8 @@ def get_job_stats(
         "remaining": total - applied,
         "saved": len(saved_rows),
         "flagged": len(flagged_rows),
+        "missing_description": missing_description,
+        "missing_description_pct": missing_description_pct,
     }
 
 

@@ -38,6 +38,10 @@ export interface JobStats {
   remaining: number;
   saved: number;
   flagged: number;
+  /** Visible roles that still have an empty description. */
+  missing_description?: number;
+  /** Share of visible roles with no description, rounded to a percent. */
+  missing_description_pct?: number;
 }
 
 export interface JobListResponse {

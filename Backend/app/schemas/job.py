@@ -87,6 +87,9 @@ class JobStats(BaseModel):
     remaining: int
     saved: int = 0
     flagged: int = 0
+    # Visible roles (the same set as ``total``) whose description is still empty.
+    missing_description: int = 0
+    missing_description_pct: int = 0
 
 
 class JobListResponse(BaseModel):
