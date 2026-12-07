@@ -46,6 +46,7 @@ def test_profile_from_parsed_maps_education() -> None:
     assert profile.education == "MIT, CS"
     assert profile.school == "MIT"
     assert profile.degree == "BS"
+    assert profile.fieldOfStudy == "CS"
     assert profile.graduationDate == "May 2027"
     assert profile.yearsExperience == 2.0
     assert profile.firstName is None

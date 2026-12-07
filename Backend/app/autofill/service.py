@@ -36,6 +36,7 @@ def profile_from_parsed(parsed: ParsedResume | dict[str, Any]) -> ExtensionUserP
     education_str: Optional[str] = None
     school: Optional[str] = None
     degree: Optional[str] = None
+    field_of_study: Optional[str] = None
     graduation: Optional[str] = None
 
     if parsed.education:
@@ -44,6 +45,7 @@ def profile_from_parsed(parsed: ParsedResume | dict[str, Any]) -> ExtensionUserP
         parts = [p for p in (first.school, first.field) if p]
         education_str = ", ".join(parts) if parts else (first.school or None)
         degree = first.degree or None
+        field_of_study = first.field or None
         graduation = first.dates or None
 
     years: Optional[float] = None
@@ -54,6 +56,7 @@ def profile_from_parsed(parsed: ParsedResume | dict[str, Any]) -> ExtensionUserP
         education=education_str,
         school=school,
         degree=degree,
+        fieldOfStudy=field_of_study,
         graduationDate=graduation,
         yearsExperience=years,
     )
